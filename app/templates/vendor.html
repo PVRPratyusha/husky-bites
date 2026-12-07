@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Vendor Dashboard - Husky Bites{% endblock %}
+{% block content %}
+<section class="panel controls">
+  <h1>Vendor dashboard</h1>
+  <div class="control-row">
+    <label>Vendor
+      <select id="vendorSelect"><option value="">loading...</option></select>
+    </label>
+    <label>From
+      <input type="date" id="fromInput" value="{{ data_start }}" min="{{ data_start }}" max="{{ data_end }}">
+    </label>
+    <label>To
+      <input type="date" id="toInput" value="{{ data_end }}" min="{{ data_start }}" max="{{ data_end }}">
+    </label>
+    <button id="runReportBtn">Run report</button>
+  </div>
+</section>
+
+<section class="panel hidden" id="summaryPanel">
+  <h2 id="summaryTitle"></h2>
+  <div class="stat-row">
+    <div class="stat"><span id="statOrders">-</span><label>completed orders</label></div>
+    <div class="stat"><span id="statRevenue">-</span><label>revenue</label></div>
+    <div class="stat"><span id="statCost">-</span><label>supply cost</label></div>
+    <div class="stat"><span id="statProfit">-</span><label>profit after supplies</label></div>
+    <div class="stat"><span id="statMargin">-</span><label>margin after supplies</label></div>
+  </div>
+  <p class="hint">Profit after supplies = revenue from completed orders minus ingredient purchases. Labor, fuel, permits and card fees are not in the database, so this is not net profit.</p>
+</section>
+
+<section class="layout hidden" id="detailPanel">
+  <div class="panel">
+    <h2>Revenue by outlet</h2>
+    <canvas id="outletChart" height="220"></canvas>
+    <table id="outletTable" class="data-table">
+      <thead><tr><th>Outlet</th><th>Type</th><th>Cuisine</th><th>Completed orders</th><th>Revenue</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Top 5 menu items by revenue</h2>
+    <table id="itemsTable" class="data-table">
+      <thead><tr><th>Item</th><th>Outlet</th><th>Units sold</th><th>Revenue</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel hidden" id="marginPanel">
+  <h2>Top 5 menu items by margin</h2>
+  <p class="hint">Food cost and margin per item (current menu price and recipe, not limited to the date range above).</p>
+  <table id="itemProfitTable" class="data-table">
+    <thead><tr><th>Item</th><th>Outlet</th><th>Price</th><th>Food cost</th><th>Gross margin</th><th>Food cost %</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="layout hidden" id="demandPanel">
+  <div class="panel">
+    <h2>Demand by cuisine</h2>
+    <p class="hint">Completed orders in this period, grouped by the cuisine of each outlet &mdash; useful when a vendor runs outlets of more than one cuisine.</p>
+    <canvas id="cuisineChart" height="220"></canvas>
+    <table id="cuisineTable" class="data-table">
+      <thead><tr><th>Cuisine</th><th>Completed orders</th><th>Revenue</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Ratings by outlet</h2>
+    <table id="ratingsTable" class="data-table">
+      <thead><tr><th>Outlet</th><th>Avg rating</th><th>Reviews</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h2>Recent customer feedback</h2>
+    <p class="hint">Most recent reviews across this vendor's outlets (all time, not limited to the date range above).</p>
+    <div id="recentReviews" class="results-list"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="/static/js/vendor.js"></script>
+{% endblock %}

@@ -1,0 +1,129 @@
+[
+  {
+    "_id": 98,
+    "name": "Chloe Nguyen",
+    "customer_type": "professor",
+    "email": "chloe.nguyen98@northeastern.edu",
+    "department": "Data Analytics Engineering",
+    "registration_date": {
+      "$date": "2025-03-20T00:00:00Z"
+    },
+    "friend_ids": [
+      195
+    ],
+    "favorite_outlet_ids": []
+  },
+  {
+    "_id": 195,
+    "name": "Emma King",
+    "customer_type": "student",
+    "email": "emma.king195@northeastern.edu",
+    "department": "Data Analytics Engineering",
+    "registration_date": {
+      "$date": "2024-08-25T00:00:00Z"
+    },
+    "friend_ids": [
+      98,
+      396,
+      1203,
+      1275,
+      2300,
+      2308,
+      2373
+    ],
+    "favorite_outlet_ids": []
+  },
+  {
+    "_id": 396,
+    "name": "Clara Park",
+    "customer_type": "student",
+    "email": "clara.park396@northeastern.edu",
+    "department": "Science",
+    "registration_date": {
+      "$date": "2026-08-19T00:00:00Z"
+    },
+    "friend_ids": [
+      195
+    ],
+    "favorite_outlet_ids": [
+      21,
+      57
+    ]
+  },
+  {
+    "_id": 1203,
+    "name": "Sana Hill",
+    "customer_type": "student",
+    "email": "sana.hill1203@northeastern.edu",
+    "department": "Data Analytics Engineering",
+    "registration_date": {
+      "$date": "2024-08-01T00:00:00Z"
+    },
+    "friend_ids": [
+      195
+    ],
+    "favorite_outlet_ids": []
+  },
+  {
+    "_id": 1275,
+    "name": "Olivia Park",
+    "customer_type": "student",
+    "email": "olivia.park1275@northeastern.edu",
+    "department": "Data Analytics Engineering",
+    "registration_date": {
+      "$date": "2023-09-14T00:00:00Z"
+    },
+    "friend_ids": [
+      195
+    ],
+    "favorite_outlet_ids": []
+  },
+  {
+    "_id": 2300,
+    "name": "Chloe Smith",
+    "customer_type": "student",
+    "email": "chloe.smith2300@northeastern.edu",
+    "department": "Data Analytics Engineering",
+    "registration_date": {
+      "$date": "2023-12-25T00:00:00Z"
+    },
+    "friend_ids": [
+      195
+    ],
+    "favorite_outlet_ids": [
+      42
+    ]
+  },
+  {
+    "_id": 2308,
+    "name": "Omar Young",
+    "customer_type": "student",
+    "email": "omar.young2308@northeastern.edu",
+    "department": "Business",
+    "registration_date": {
+      "$date": "2024-09-09T00:00:00Z"
+    },
+    "friend_ids": [
+      195
+    ],
+    "favorite_outlet_ids": [
+      21
+    ]
+  },
+  {
+    "_id": 2373,
+    "name": "Grace Bose",
+    "customer_type": "student",
+    "email": "grace.bose2373@northeastern.edu",
+    "department": "Data Analytics Engineering",
+    "registration_date": {
+      "$date": "2026-08-05T00:00:00Z"
+    },
+    "friend_ids": [
+      195
+    ],
+    "favorite_outlet_ids": [
+      50
+    ]
+  }
+]

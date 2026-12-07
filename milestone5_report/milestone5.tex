@@ -1,0 +1,809 @@
+% =====================================================================
+% Husky Bites - Project Milestone 5 (initial draft)
+% Compile from this folder:   tectonic milestone5.tex
+%
+% Screenshots: save each PNG into figures/ under the name shown in its
+% red placeholder box, then recompile. Red [FILL IN: ...] text marks
+% everything still to be completed before submission.
+%
+% All numbers were read from the running application and the husky_bites
+% database on 29 November 2026.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}  % \FloatBarrier keeps figures inside their section
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small, labelfont=bf}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+% let floats share pages with text instead of leaving gaps
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\arraystretch}{1.2}
+
+% table cells: ragged right, so narrow columns keep normal word spacing
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{2.2cm}}
+
+% Code names in typewriter font that may break after / _ . < so long
+% names (sp_place_order, /api/...) do not run past the margin.
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_\do\<\do\.}
+\makeatother
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\fillin}[1]{\textcolor{red}{[FILL IN: #1]}}
+
+% \screenshot[width]{file name in figures/}{caption}
+\newcommand{\screenshot}[3][0.9\linewidth]{%
+  \begin{figure}[!htbp]
+    \centering
+    \IfFileExists{figures/#2}{%
+      \includegraphics[width=#1]{figures/#2}%
+    }{%
+      \fbox{\parbox[c][3.5cm][c]{0.85\linewidth}{\centering
+        \textcolor{red}{Screenshot to add: \texttt{figures/\detokenize{#2}}}}}%
+    }
+    \caption{#3}
+  \end{figure}}
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{200,200,200}
+\definecolor{kw}{RGB}{0,0,170}
+\definecolor{str}{RGB}{170,30,30}
+\definecolor{cmt}{RGB}{90,120,90}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{kw}\bfseries,
+  stringstyle=\color{str},
+  commentstyle=\color{cmt}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codeframe},
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, xleftmargin=4pt, xrightmargin=4pt
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+% Title page (same layout as Milestone 4)
+% ---------------------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+  \includegraphics[width=0.3\linewidth]{figures/neu_seal.png}\par
+  \vspace{1.2cm}
+  {\Large\bfseries Project Title: Husky Bites\par}
+  \vspace{0.3cm}
+  {\large\bfseries Project Milestone 5: Application in Python\par}
+  \vspace{0.8cm}
+  {\bfseries Group 8\par}
+  \vspace{0.4cm}
+  {\bfseries Course IE6700: Data Management for Analytics\par}
+  {\bfseries Course Instructor: Xuemin Jin\par}
+  \vspace{0.8cm}
+  \textbf{Student 1}: Venkata Raja Pratyusha Pillalamarri\par
+  (\textcolor{blue}{pillalamarri.v@northeastern.edu})\par
+  \vspace{0.4cm}
+  \textbf{Student 2}: Mithila Krishna Shashikala\par
+  (\textcolor{blue}{krishnashashikala.m@northeastern.edu})\par
+  \vspace{0.8cm}
+  {\bfseries 29th November, 2026\par}
+  \vfill
+  \raggedright
+  \textbf{Percentage of effort contributed by Student 1: 50\%}\par
+  \textbf{Percentage of effort contributed by Student 2: 50\%}\par
+  \vspace{0.5cm}
+  \textbf{Signature of student 1:} Venkata Raja Pratyusha Pillalamarri\par
+  \textbf{Signature of student 2:} Mithila Krishna Shashikala\par
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------------
+\section{Business Problem}
+
+Campus food information is scattered and changes daily. Trucks move between locations, hours shift,
+and menus and prices are posted nowhere central. Customers walk to an outlet that is closed, and
+vendors have no view of which locations, times and dishes sell or whether they make a profit.
+
+Milestone~4 built the database that connects this information. This milestone puts an application
+in front of it, so customers and vendors can get answers from a web page instead of from SQL.
+
+% ---------------------------------------------------------------------
+\section{Objective}
+
+The application covers both groups named in the proposal. Each feature uses a database object
+built and tested in Milestone~4, or a query with the same logic.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{1.6cm}LLL@{}}
+\toprule
+User & Question & Page & Database object used \\
+\midrule
+Customer & Which outlets are open now, nearest first, best rated? & Find Food (map and list) & Same logic as \code{sp_open_outlets_near} / Q1 \\
+Customer & Which dishes avoid my allergy? & Find Food (allergy filter, menu) & \code{MenuItemIngredient}, \code{Ingredient.allergen} \\
+Customer & Which outlets do my friends like that I have not tried? & Find Food (recommendations) & Same logic as Q21 \\
+Customer & Place and pay for an order & Find Food (cart) & \code{sp_place_order}, \code{sp_complete_order}, \code{sp_cancel_order} \\
+Vendor & Revenue, supply cost, profit and margin for a period & Vendor Dashboard & \code{sp_vendor_report} \\
+Vendor & Which outlets and cuisines bring orders? & Vendor Dashboard & Same logic as \code{sp_vendor_report} result set 2, plus \code{Cuisine} \\
+Vendor & What do customers say, and which dishes earn the most per sale? & Vendor Dashboard & \code{Review}, \code{Outlet.avg_rating}, same logic as \code{v_menu_item_profile} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Starting Point: the Milestone 4 Database}
+
+The application runs on the database delivered in Milestone~4, unchanged:
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Item & Count \\
+\midrule
+Tables & 22 (12 logical model + 10 extension) \\
+Rows loaded & 103,214 \\
+Validation checks returning 0 violations & 24 of 24 \\
+Views & 5 \\
+Stored procedures & 6 (all 7 invalid test calls rejected) \\
+Analytical queries & 26 (Q0 to Q25) \\
+Data period & 2026-09-01 to 2026-11-13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No table, view or procedure was changed for this milestone, so \code{logical_model_addendum.md}
+needs no update.
+
+% ---------------------------------------------------------------------
+\section{Application Design}
+
+\subsection{Technology}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{3cm}P{5cm}L@{}}
+\toprule
+Part & Choice & Reason \\
+\midrule
+Web server & Python 3.12, Flask 3.1.3 & Small framework; one file of routes \\
+Database driver & PyMySQL 2.2.8 & Pure Python, nothing to compile on macOS \\
+Map & Leaflet 1.9.4 with OpenStreetMap tiles & Free, no account or API key \\
+Charts & Chart.js 4.4.4 & Bar charts on the vendor page \\
+Pages & HTML templates (Jinja2), plain JavaScript & No build step \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[language={}]
+Browser (HTML, JavaScript, Leaflet map, Chart.js)
+        |  HTTP requests, JSON responses
+        v
+Flask application (app/app.py, app/db.py)
+        |  SQL and CALL statements through PyMySQL
+        v
+MySQL 8 database husky_bites (tables, views, stored procedures)
+\end{lstlisting}
+
+\subsection{Files}
+
+The application is 1,421 lines in 9 files, all in the \code{app/} folder:
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{4.2cm}rL@{}}
+\toprule
+File & Lines & Contents \\
+\midrule
+\code{app.py} & 455 & 12 routes: 3 pages and 9 JSON endpoints \\
+\code{db.py} & 91 & Connection helper; \code{call_procedure()} for stored procedures with result sets and OUT parameters \\
+\code{templates/} (4 files) & 225 & Base layout, home, customer and vendor pages \\
+\code{static/js/customer.js} & 401 & Map, search, recommendations, menu, cart and checkout \\
+\code{static/js/vendor.js} & 109 & Vendor dashboard tables and charts \\
+\code{static/css/style.css} & 140 & Layout and colors \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Endpoints}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{5.3cm}P{1.1cm}LP{1.2cm}@{}}
+\toprule
+Endpoint & Method & What it does & Writes? \\
+\midrule
+\code{/api/search} & GET & Open outlets near a point at a date and time, optional allergen & No \\
+\code{/api/outlets/<id>/menu} & GET & Available menu items with price, vegetarian flag and allergens & No \\
+\code{/api/customers/lookup} & GET & One customer by ID or exact full name & No \\
+\code{/api/customers/<id>/recommendations} & GET & Outlets friends favorited that the customer never ordered from & No \\
+\code{/api/orders} & POST & Calls \code{sp_place_order} & Yes \\
+\code{/api/orders/<id>/complete} & POST & Calls \code{sp_complete_order} & Yes \\
+\code{/api/orders/<id>/cancel} & POST & Calls \code{sp_cancel_order} & Yes \\
+\code{/api/vendors} & GET & Active vendors for the dropdown & No \\
+\code{/api/vendor-report} & GET & Calls \code{sp_vendor_report}, plus cuisine, rating, review and item-margin queries & No \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All 3 endpoints that write data call an existing stored procedure. The application does not compute
+prices, totals or payment rules itself; those stay in the database, where Milestone~4 tested them.
+
+\textbf{Excerpt.} The order endpoint passes the cart to \code{sp_place_order} as a JSON list. The
+procedure's OUT parameter (the new order ID) is read back through the session variable that PyMySQL
+uses for it, inside \code{db.call_procedure()}. An error raised by the procedure with \code{SIGNAL}
+is returned to the page as a message.
+
+\begin{lstlisting}[language=Python]
+@app.route("/api/orders", methods=["POST"])
+def api_place_order():
+    body = request.get_json(force=True)
+    items = body.get("items") or []
+    when = body["order_datetime"].replace("T", " ")
+    when = when + (":00" if len(when) == 16 else "")
+
+    args = [
+        body["customer_id"],
+        body["schedule_id"],
+        when,
+        body["payment_method"],
+        json.dumps(items),
+        body.get("promo_code") or None,
+        0,  # placeholder for the OUT parameter p_order_id
+    ]
+
+    try:
+        _, outs = db.call_procedure("sp_place_order", args, result_sets=0, out_params=1)
+    except pymysql.MySQLError as e:
+        return api_error(e.args[1] if len(e.args) > 1 else str(e))
+\end{lstlisting}
+
+\subsection{Queries embedded in the application}
+
+The application sends 13 \code{SELECT} queries and 4 stored procedure calls to MySQL. All of them
+are in \code{app/app.py}. Values from the page are passed as parameters (\code{\%s}), never pasted
+into the SQL text, so a customer name such as \code{O'Brien} cannot break a query.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{0.6cm}P{5.2cm}LP{2.2cm}@{}}
+\toprule
+\# & Query & Tables read & Page \\
+\midrule
+1 & Customer by ID & Customer & Find Food \\
+2 & Customer by exact name & Customer & Find Food \\
+3 & Active vendors & Vendor & Vendor \\
+4 & Open outlets near a point (\code{SEARCH_SQL}) & Schedule, Outlet, Cuisine, Location, FoodTruck, SalesOrder, MenuItem, MenuItemIngredient, Ingredient & Find Food \\
+5 & Friends' favorites not yet tried (\code{RECOMMENDATIONS_SQL}) & Friendship, FavoriteOutlet, Customer, Outlet, Cuisine, SalesOrder, Schedule & Find Food \\
+6 & Menu with allergens & MenuItem, MenuItemIngredient, Ingredient & Find Food \\
+7 & New order and its total & SalesOrder & Find Food \\
+8 & Payment receipt & Payment & Find Food \\
+9 & Revenue by outlet (\code{VENDOR_OUTLET_SQL}) & Outlet, Cuisine, Schedule, SalesOrder & Vendor \\
+10 & Demand by cuisine (\code{VENDOR_CUISINE_SQL}) & Outlet, Cuisine, Schedule, SalesOrder & Vendor \\
+11 & Ratings by outlet (\code{VENDOR_RATINGS_SQL}) & Outlet, Review & Vendor \\
+12 & Top 5 items by margin (\code{VENDOR_ITEM_PROFIT_SQL}) & MenuItem, Outlet, MenuItemIngredient, Ingredient & Vendor \\
+13 & Recent reviews (\code{VENDOR_RECENT_REVIEWS_SQL}) & Review, Outlet & Vendor \\
+\midrule
+-- & \texttt{CALL} \code{sp_place_order}, \code{sp_complete_order}, \code{sp_cancel_order}, \code{sp_vendor_report} & Procedures from Milestone~4 & Both \\
+\bottomrule
+\end{tabularx}
+\caption{Queries and procedure calls in \code{app/app.py}.}
+\end{table}
+
+The three largest queries are shown in full below.
+
+\textbf{Query 4: open outlets near a point.} Same filters and order as \code{sp_open_outlets_near}
+(open at the chosen time, active, at least one dish without the chosen allergen, nearest first, then
+best rated). It also returns the coordinates for the map, the schedule ID for the order form, and
+the number of orders in the slot for the busy estimate.
+
+\begin{lstlisting}[language=SQL]
+SELECT o.outlet_id, s.schedule_id, o.name AS outlet, c.name AS cuisine,
+       o.outlet_type, o.avg_rating,
+       l.name AS location, l.latitude, l.longitude,
+       s.start_time, s.end_time,
+       ft.max_orders_per_hour,
+       (SELECT COUNT(*) FROM SalesOrder so2
+         WHERE so2.schedule_id = s.schedule_id
+           AND so2.status IN ('placed', 'completed'))          AS orders_in_slot,
+       ROUND(ST_Distance_Sphere(POINT(l.longitude, l.latitude),
+                                 POINT(%s, %s))) AS distance_m,
+       (SELECT COUNT(*)
+          FROM MenuItem m
+         WHERE m.outlet_id = o.outlet_id
+           AND m.is_available = TRUE
+           AND (%s IS NULL OR NOT EXISTS (
+                 SELECT 1
+                   FROM MenuItemIngredient mi
+                   JOIN Ingredient i ON i.ingredient_id = mi.ingredient_id
+                  WHERE mi.item_id = m.item_id AND i.allergen = %s))
+       ) AS safe_dishes
+FROM Schedule s
+JOIN Outlet   o ON o.outlet_id   = s.outlet_id
+JOIN Cuisine  c ON c.cuisine_id  = o.cuisine_id
+JOIN Location l ON l.location_id = s.location_id
+LEFT JOIN FoodTruck ft ON ft.outlet_id = o.outlet_id
+WHERE s.service_date = DATE(%s)
+  AND TIME(%s) BETWEEN s.start_time AND s.end_time
+  AND o.active_status = 'active'
+HAVING safe_dishes > 0
+ORDER BY distance_m, o.avg_rating DESC
+\end{lstlisting}
+
+\textbf{Query 5: recommendations from friends.} Q21 from Milestone~4, with the customer as a
+parameter instead of the fixed value 195. Friendships are stored once per pair, so the CTE reads
+both columns.
+
+\begin{lstlisting}[language=SQL]
+WITH my_friends AS (
+    SELECT customer_id_2 AS friend_id FROM Friendship WHERE customer_id_1 = %s
+    UNION
+    SELECT customer_id_1 FROM Friendship WHERE customer_id_2 = %s
+)
+SELECT o.outlet_id, o.name AS outlet, c.name AS cuisine, o.avg_rating,
+       COUNT(*) AS friends_who_favorite,
+       GROUP_CONCAT(cu.name ORDER BY cu.name SEPARATOR ', ') AS friends
+FROM my_friends f
+JOIN FavoriteOutlet fo ON fo.customer_id = f.friend_id
+JOIN Customer       cu ON cu.customer_id = f.friend_id
+JOIN Outlet         o  ON o.outlet_id    = fo.outlet_id
+JOIN Cuisine        c  ON c.cuisine_id   = o.cuisine_id
+WHERE o.active_status = 'active'
+  AND NOT EXISTS (SELECT 1
+                  FROM SalesOrder so
+                  JOIN Schedule s ON s.schedule_id = so.schedule_id
+                  WHERE so.customer_id = %s AND s.outlet_id = o.outlet_id)
+GROUP BY o.outlet_id, o.name, c.name, o.avg_rating
+ORDER BY friends_who_favorite DESC, o.avg_rating DESC
+LIMIT 10
+\end{lstlisting}
+
+\textbf{Query 12: top 5 menu items by margin.} Food cost per dish is the recipe quantity times the
+ingredient cost per unit, summed over the recipe.
+
+\begin{lstlisting}[language=SQL]
+SELECT m.item_id, m.item_name, o.name AS outlet, m.category, m.price,
+       ROUND(SUM(mi.quantity_per_serving * i.cost_per_unit), 2)           AS food_cost,
+       ROUND(m.price - SUM(mi.quantity_per_serving * i.cost_per_unit), 2) AS gross_margin,
+       ROUND(100 * SUM(mi.quantity_per_serving * i.cost_per_unit) / m.price, 1) AS food_cost_pct
+FROM MenuItem m
+JOIN Outlet             o  ON o.outlet_id     = m.outlet_id
+JOIN MenuItemIngredient mi ON mi.item_id      = m.item_id
+JOIN Ingredient         i  ON i.ingredient_id = mi.ingredient_id
+WHERE o.vendor_id = %s AND m.is_available = TRUE
+GROUP BY m.item_id, m.item_name, o.name, m.category, m.price
+ORDER BY gross_margin DESC
+LIMIT 5
+\end{lstlisting}
+
+% ---------------------------------------------------------------------
+\section{Customer View}
+
+\subsection{Map and search}
+
+\screenshot{fig01_customer_search.png}{Find Food page after a search: truck and store icons on the map, results list on the right.}
+
+The customer picks a point on the map (click, or drag the pin), a date and time, and an optional
+allergy. The search returns outlets open at that time, sorted by distance and then by rating, the
+same order as \code{sp_open_outlets_near}.
+
+The data ends on 2026-11-13, before today's date, so the page uses the date and time field as
+``now'' instead of the computer clock. The field only accepts dates inside the data period.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}rrrL@{}}
+\toprule
+Date and time & Open & Trucks & Stores & Nearest \\
+\midrule
+2026-11-12 12:30 & 36 & 31 & 5 & Urban Bites Truck 2, 47 m (farthest 486 m) \\
+2026-11-12 19:30 & 20 & 15 & 5 & Corner Cantina Truck 1, 47 m \\
+\bottomrule
+\end{tabularx}
+\caption*{Results at the default point (42.3390, $-$71.0900).}
+\end{table}
+
+The 12:30 result matches the Q1 output in Milestone~4: Urban Bites Truck 2 at 47 m, then Big
+Express Truck 2 and Rolling Bistro Truck at 181 m.
+
+\subsection{Map markers and hover details}
+
+\screenshot[0.75\linewidth]{fig02_tooltip.png}{Hover details for a food truck.}
+
+Food trucks show a truck icon on a blue badge and fixed stores a storefront icon on an orange badge,
+with a legend in the corner. Hovering over a marker shows:
+\begin{itemize}
+  \item outlet name and type;
+  \item cuisine and opening hours for that slot (for example 11:00 to 14:30);
+  \item average rating;
+  \item an estimate of how busy the outlet is (Section~\ref{sec:busy}).
+\end{itemize}
+
+A map style control offers Day, Night and Auto. Auto switches to Night for times from 19:00 to
+05:59, based on the chosen date and time.
+
+\screenshot{fig03_night.png}{The same search at 19:30: Auto switches the map to Night style.}
+
+\subsection{Allergy filter}
+
+\screenshot[0.42\linewidth]{fig04_menu_allergens.png}{Menu panel with allergens and the vegetarian tag.}
+
+An outlet stays in the results if it has at least one available dish without the chosen allergen,
+the same rule as \code{sp_open_outlets_near}. At 2026-11-12 12:30 no outlet dropped out for any of
+the 9 allergens: every open outlet had at least one safe dish. The filter does change the number of
+safe dishes across the 36 outlets:
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Allergen & Outlets returned & Safe dishes in those outlets \\
+\midrule
+none & 36 & 256 \\
+gluten & 36 & 169 \\
+dairy & 36 & 168 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The menu panel lists each dish's allergens, so the customer can see which dishes are safe.
+
+\subsection{Placing an order}
+
+\screenshot[0.42\linewidth]{fig05_cart_order.png}{Cart and order confirmation with the order number and the total from the database.}
+
+\screenshot[0.42\linewidth]{fig06_receipt.png}{Payment receipt with the transaction reference.}
+
+The customer adds items to a cart and places the order. The total shown afterwards is the
+\code{total_amount} that \code{sp_place_order} stored, not a number calculated in the browser. This
+matters because \code{OrderItem.unit_price} keeps the price at order time, so only the database
+holds the correct amount.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{4.3cm}P{3.2cm}L@{}}
+\toprule
+Step & Procedure & Result \\
+\midrule
+Place 1 Knafeh (\$5.50) and 2 Soda (\$2.50) & \code{sp_place_order} & Order 20006, status placed, total \$10.50 \\
+Pay with a \$1.50 tip & \code{sp_complete_order} & Payment 19272, amount \$10.50, card brand NULL (cash), reference TXN00020006 \\
+Cancel & \code{sp_cancel_order} & Order cancelled, payment refunded, both rows kept \\
+\bottomrule
+\end{tabularx}
+\caption*{Test order: customer 2004, Urban Bites Truck 2, 2026-11-12 12:30, cash.}
+\end{table}
+
+The procedures' error messages reach the page. For example, an order outside the slot's hours
+returns ``Order time is outside the schedule slot''.
+
+\screenshot[0.45\linewidth]{fig07_order_rejected.png}{An order rejected by \texttt{sp\_place\_order}, with its message shown on the page.}
+
+\subsection{Customer identity and privacy}
+
+The first version filled a dropdown with all 2,500 customers' names, IDs and departments, which any
+visitor could read. It was replaced by a lookup that returns one customer only:
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{5cm}L@{}}
+\toprule
+Input & Result \\
+\midrule
+\code{2004} & Aarav Ali (id 2004) \\
+\code{Aarav Lopez} & Refused: two customers have this name, so the page asks for the ID \\
+\code{999999} & Refused: no customer found \\
+Old endpoint \code{/api/customers} & Removed (returns 404) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Searching the map needs no identity. The ID is only needed for recommendations and orders.
+
+\subsection{Busy estimate}\label{sec:busy}
+
+The database has no live queue data, so the application estimates how busy an outlet is from orders
+already placed in the slot:
+\begin{itemize}
+  \item \textbf{Food trucks} have a capacity column, \code{FoodTruck.max_orders_per_hour} (8 to 20,
+        average 15.1). Orders placed or completed in the slot are divided by capacity $\times$ slot
+        length in hours. Below 40\% is Quiet, 40\% to 75\% Moderate, above 75\% Busy.
+  \item \textbf{Fixed stores} have no capacity column, so they show the order count only, with no
+        label.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Truck slots & Quiet & Moderate & Busy & Most orders in one slot & Highest ratio \\
+\midrule
+2,497 & 2,491 & 6 & 0 & 32 & 0.49 \\
+\bottomrule
+\end{tabular}
+\caption*{The estimate applied to every food truck slot in the data.}
+\end{table}
+
+The generated orders stay well below the trucks' stated capacity, so the label is almost always
+Quiet. The order count shown next to it is more informative for comparing outlets.
+
+\subsection{Recommendations from friends}
+
+\screenshot[0.9\linewidth]{fig08_recommendations.png}{``Recommended by your friends'' panel for customer 195.}
+
+After the customer enters an ID, the page lists outlets their friends favorited that the customer
+has never ordered from. The query is Q21 with the customer as a parameter. For customer 195 (the
+Milestone~4 example) it returns 7 outlets. The first is Campus Table Cafe (Chinese, rating 2.84),
+favorited by 2 friends.
+
+% ---------------------------------------------------------------------
+\section{Vendor View}
+
+\screenshot{fig09_vendor_summary.png}{Vendor dashboard for Big Bowl LLC: summary and revenue by outlet.}
+
+The vendor picks a vendor and a date range. The summary, revenue per outlet and top 5 items come
+from \code{sp_vendor_report}.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Completed orders & Revenue & Supply cost & Profit after supplies & Margin after supplies \\
+\midrule
+394 & \$7,151.25 & \$4,301.43 & \$2,849.82 & 39.9\% \\
+\bottomrule
+\end{tabular}
+\caption*{Big Bowl LLC (vendor 1), 2026-09-01 to 2026-11-13.}
+\end{table}
+
+These match Big Bowl LLC's row in \code{v_vendor_performance} in Milestone~4.
+
+\subsection{Limits of the generated data}\label{sec:limits}
+
+The figures above were compared with commonly cited figures for US food trucks. Order size and food cost are in a realistic range; volume and supply cost are
+not.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}P{4.6cm}P{3.2cm}L@{}}
+\toprule
+Measure & Generated data & Typical figure & Realistic? \\
+\midrule
+Average order & \$15.97, 2.4 items & \$10 to \$15 & Yes, slightly high \\
+Recipe food cost & 26.1\% of sales & 25\% to 35\% & Yes \\
+Truck orders per slot & 3.6 in a 4.2-hour slot & 50 to 150 a day & No, too low \\
+Truck revenue per day & \$73 and \$110 (Big Bowl trucks) & \$1,000 to \$2,000 & No, 10 to 20 times too low \\
+Ingredient purchases & 73\% of revenue (all vendors) & about 30\% to 35\% & No \\
+Margin & 39.9\% after supplies (Big Bowl) & 6\% to 9\% net & Not comparable \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Volume.} 20,000 orders over 74 days and 60 outlets is about 4.5 orders per outlet per
+        day, so all totals are small. The data should be read as a scaled-down sample: shares,
+        rankings and ratios (which outlet, cuisine or dish leads) are meaningful; dollar totals are
+        not.
+  \item \textbf{Supply cost.} Recipes put ingredient cost at 26.1\% of sales, but purchases are 73\%.
+        The generator sets each vendor's supply cost to 45\% to 110\% of its sales, a fix made in
+        Milestone~4 after the first data set showed every vendor losing money. Purchases are
+        therefore not tied to the ingredients actually used.
+  \item \textbf{Profit.} Only revenue and ingredient purchases are in the database. Labor, fuel,
+        permits and card fees are not, so the dashboard reports ``profit after supplies'', not net
+        profit.
+\end{itemize}
+
+Fixing this means changing the generator (about ten times more orders, purchases set from recipe
+cost plus waste) and regenerating all data, which would change every figure in Milestone~4. It is
+listed under next steps.
+
+\subsection{Demand by outlet and cuisine}
+
+\screenshot[0.6\linewidth]{fig10_vendor_cuisine.png}{Demand by cuisine chart and table.}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Outlet & Cuisine & Completed orders & Revenue \\
+\midrule
+Big Bowl Truck 2 & Korean & 240 & \$4,509.25 \\
+Big Bowl Truck 1 & Indian & 154 & \$2,642.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each of this vendor's outlets serves a different cuisine, so the cuisine chart has the same two bars
+as the outlet chart. For a vendor with several outlets of one cuisine, the cuisine chart groups them.
+
+\subsection{Ratings and customer feedback}
+
+\screenshot[0.42\linewidth]{fig11_vendor_reviews.png}{Ratings by outlet and recent reviews.}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Outlet & Average rating & Reviews \\
+\midrule
+Big Bowl Truck 1 & 4.02 & 50 \\
+Big Bowl Truck 2 & 2.82 & 61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Truck 2 brings 63\% of the vendor's revenue (\$4,509.25 of \$7,151.25) but has the lower rating.
+The dashboard also lists the vendor's 20 most recent reviews, for example ``The bibimbap was really
+good. Big portions. Friendly staff.'' (4 stars, 2026-11-13).
+
+\subsection{Top 5 menu items by margin}
+
+\screenshot{fig12_vendor_profit.png}{Top 5 menu items by margin.}
+
+Food cost per dish is the recipe quantity $\times$ ingredient cost, the same calculation as
+\code{v_menu_item_profile}. The dashboard shows the 5 available items with the highest margin per
+sale. For Big Bowl LLC:
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Item & Outlet & Price & Food cost & Margin & Food cost \% \\
+\midrule
+Korean Fried Chicken & Big Bowl Truck 2 & \$13.25 & \$2.40 & \$10.85 & 18.1\% \\
+Masala Dosa & Big Bowl Truck 1 & \$11.25 & \$1.81 & \$9.44 & 16.1\% \\
+Chana Masala & Big Bowl Truck 1 & \$10.25 & \$1.18 & \$9.07 & 11.5\% \\
+Lamb Biryani & Big Bowl Truck 1 & \$13.50 & \$4.52 & \$8.98 & 33.5\% \\
+Bibimbap & Big Bowl Truck 2 & \$10.75 & \$2.32 & \$8.43 & 21.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Korean Fried Chicken also leads the vendor's sales (79 units, \$1,045.75), so the best-selling dish
+is also the one with the highest margin per sale.
+
+% ---------------------------------------------------------------------
+\FloatBarrier
+\section{Design Decisions}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{5.2cm}L@{}}
+\toprule
+Decision & Reason \\
+\midrule
+Every write goes through an existing stored procedure & The rules for price, promotion, time slot and payment stay in one place, the database, where Milestone~4 tested them \\
+Map search is a separate SQL query, not \code{sp_open_outlets_near} & The procedure does not return coordinates or schedule IDs, which the map and order form need. Changing it would change a Milestone~4 deliverable \\
+The date and time field acts as ``now'' & The data ends on 2026-11-13, so the real clock would always find nothing open \\
+Customer lookup by ID or exact name, no list & Showing all 2,500 customers would reveal other students' details \\
+Busy label for trucks only & Only trucks have a capacity column; a label for stores would need an invented number \\
+Night map by inverting OpenStreetMap tiles with CSS & Ready-made dark map tiles (CARTO) now require an API key \\
+SVG icons instead of emoji & Emoji look different on each operating system \\
+Colors from a tested palette & Blue (\texttt{\#257de0}), orange (\texttt{\#f47230}) and aqua (\texttt{\#00b894}) were checked for color-blind readability: smallest color-blind difference $\Delta E = 12.6$ (target 8 or more). Each color always has a text label or icon next to it \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\FloatBarrier
+\section{Testing}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{5.2cm}L@{}}
+\toprule
+Test & Result \\
+\midrule
+All 12 routes respond & Pass \\
+Search at the default point and time & 36 outlets, nearest 47 m, matches Milestone~4 Q1 \\
+Allergy filter & Safe dishes fall from 256 to 169 (gluten); outlet count unchanged at 36 \\
+Place, pay, cancel an order & Total \$10.50 from the database; payment refunded on cancel; no rows deleted \\
+Customer lookup & ID found; duplicate name and unknown ID refused; full-list endpoint removed \\
+Recommendations for customer 195 & 7 outlets, same logic as Q21 \\
+Vendor report for vendor 1 & Matches \code{v_vendor_performance} from Milestone~4 \\
+Top 5 items by margin for vendor 1 & 5 rows, highest Korean Fried Chicken (\$10.85) \\
+Browser check (icons, tooltip, Night style) & Rendered correctly; a missing favicon error was fixed by adding the logo as the page icon \\
+Figures compared with typical food-truck figures & Order size and food cost realistic; volume and supply cost not (Section~\ref{sec:limits}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{State of the database after testing.} The live database holds 20,004 orders. Orders 20003
+to 20006 are identical cancelled test orders (customer 2004, \$10.50, payment refunded); order 20006
+is the one shown in Figures~5 and~6. They break no validation rule, but they change the counts
+reported in Milestone~4. Following the project rule of never fixing data by hand, the database will
+be rebuilt from \code{schema.sql}, \code{data.sql}, \code{views.sql} and \code{procedures.sql}. The
+figures in this report do not depend on these orders: search results count orders placed or
+completed, and the vendor report counts completed orders only.
+
+% ---------------------------------------------------------------------
+\FloatBarrier
+\section{Challenges and Lessons}
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}LLLL@{}}
+\toprule
+Problem & Cause & Solution & Lesson \\
+\midrule
+Every search would find nothing open & The data ends on 2026-11-13; the real date is later & Date and time field acts as ``now'', limited to the data period & A demo has to respect the data period \\
+The map needed coordinates the procedure does not return & \code{sp_open_outlets_near} was designed for a text result & Separate query with the same filters plus coordinates and IDs & Check a procedure's output columns before building on it \\
+All 2,500 customers' names visible in a dropdown & The first design loaded the whole Customer table into the page & Lookup returning one customer; old endpoint removed & Data sent to the browser is public \\
+``Address already in use'' on port 5050 & Server already running in another terminal; Flask's reloader shows 2 processes & Used the running server & Check what holds a port before starting a second copy \\
+Map showed ``API KEY REQUIRED'' & CARTO's tiles now need an API key & Night style by inverting OpenStreetMap tiles with CSS & Free services change their terms; prefer options that need no account \\
+Vegetarian tag had the fixed-store color & The tag reused the store's CSS class & Separate class for the tag & One class per meaning \\
+Busy label almost always Quiet & Generated orders stay below truck capacity (highest ratio 0.49) & Order count shown next to the label & Check an indicator against the whole data set, not one example \\
+A 39.9\% ``profit'' margin and \$73 a day per truck & Low order volume; supply cost set as a share of sales; only ingredient costs in the database & Renamed to ``profit after supplies''; limits stated in Section~\ref{sec:limits} & Compare generated figures with real ones before presenting them \\
+20,004 orders instead of 20,000 & Test orders placed during testing & Rebuild from the scripts & Test writes on the real database change reported figures \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These entries will also be added to \code{challenges_log.md}.
+
+% ---------------------------------------------------------------------
+\FloatBarrier
+\section{Conclusion and Next Steps}
+
+The application answers the proposal's questions from a browser: 12 routes over the unchanged
+Milestone~4 database, with all writes going through the existing stored procedures. Its figures match
+the Milestone~4 queries where they overlap (Q1 search order, vendor profit from
+\code{v_vendor_performance}, recommendations from Q21).
+
+Next steps:
+\begin{enumerate}
+  \item Rebuild the database from the scripts to remove the 4 test orders, and rerun
+        \code{validation.sql}.
+  \item Decide how the busy estimate should be set (Section~\ref{sec:busy}).
+  \item Make the generated data more realistic (Section~\ref{sec:limits}): about ten times more
+        orders, and purchases set from recipe cost plus waste. Do this before the MongoDB and Neo4j
+        exports, so all three databases carry the corrected data.
+  \item Export the same data to \textbf{MongoDB}: orders with their lines and payment embedded, and
+        outlets with their menu and reviews.
+  \item Export the same data to \textbf{Neo4j}: customers, outlets and dishes as nodes; friendships,
+        favorites, orders and reviews as relationships. Review text names the dish ordered, so a
+        review can be linked to its dish, and Q21 becomes a short graph pattern.
+  \item Compare how MySQL, MongoDB and Neo4j answer the same questions.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section*{Appendix: How to Run}
+
+Requirements: the \code{husky_bites} database loaded as described in \code{README.md}
+(\code{schema.sql}, \code{data.sql}, \code{views.sql}, \code{procedures.sql}), and Python~3 with
+Flask and PyMySQL.
+
+\begin{lstlisting}[language=bash]
+cd husky_bites/app
+python3 -m pip install -r requirements.txt
+python3 app.py
+\end{lstlisting}
+
+Open \url{http://127.0.0.1:5050}. Database settings can be changed with the environment variables
+\code{DB_HOST}, \code{DB_USER}, \code{DB_PASSWORD}, \code{DB_NAME} and \code{DB_PORT} (defaults:
+127.0.0.1, root, no password, \code{husky_bites}, 3306).
+
+\end{document}

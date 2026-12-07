@@ -1,0 +1,530 @@
+[
+  {
+    "_id": 117,
+    "customer_id": 396,
+    "outlet_id": 17,
+    "order_datetime": {
+      "$date": "2026-09-01T18:22:57Z"
+    },
+    "served_at": {
+      "location": "Student Center Patio",
+      "campus_area": "Central",
+      "service_date": {
+        "$date": "2026-09-01T00:00:00Z"
+      },
+      "day_of_week": "Tuesday"
+    },
+    "payment_method": "card",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 138,
+        "item_name": "Iced Tea",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "2.75"
+        },
+        "line_total": {
+          "$numberDecimal": "2.75"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "2.75"
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "2.75"
+      },
+      "tip_amount": {
+        "$numberDecimal": "0.50"
+      },
+      "card_brand": "mastercard",
+      "transaction_ref": "TXN00000117",
+      "paid_at": {
+        "$date": "2026-09-01T18:23:57Z"
+      },
+      "payment_status": "approved"
+    }
+  },
+  {
+    "_id": 637,
+    "customer_id": 396,
+    "outlet_id": 57,
+    "order_datetime": {
+      "$date": "2026-09-03T17:27:26Z"
+    },
+    "served_at": {
+      "location": "Innovation Hub Entrance",
+      "campus_area": "North Campus",
+      "service_date": {
+        "$date": "2026-09-03T00:00:00Z"
+      },
+      "day_of_week": "Thursday"
+    },
+    "payment_method": "card",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 462,
+        "item_name": "Penne Alfredo",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "11.75"
+        },
+        "line_total": {
+          "$numberDecimal": "11.75"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "11.75"
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "11.75"
+      },
+      "tip_amount": {
+        "$numberDecimal": "0.00"
+      },
+      "card_brand": "visa",
+      "transaction_ref": "TXN00000637",
+      "paid_at": {
+        "$date": "2026-09-03T17:30:26Z"
+      },
+      "payment_status": "approved"
+    }
+  },
+  {
+    "_id": 944,
+    "customer_id": 396,
+    "outlet_id": 50,
+    "order_datetime": {
+      "$date": "2026-09-04T19:04:45Z"
+    },
+    "served_at": {
+      "location": "Bookstore Plaza",
+      "campus_area": "Central",
+      "service_date": {
+        "$date": "2026-09-04T00:00:00Z"
+      },
+      "day_of_week": "Friday"
+    },
+    "payment_method": "card",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 402,
+        "item_name": "Chicken Tikka Masala",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "11.25"
+        },
+        "line_total": {
+          "$numberDecimal": "11.25"
+        }
+      },
+      {
+        "line_nr": 2,
+        "item_id": 408,
+        "item_name": "Bottled Water",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "1.50"
+        },
+        "line_total": {
+          "$numberDecimal": "1.50"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "12.75"
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "12.75"
+      },
+      "tip_amount": {
+        "$numberDecimal": "1.28"
+      },
+      "card_brand": "visa",
+      "transaction_ref": "TXN00000944",
+      "paid_at": {
+        "$date": "2026-09-04T19:05:45Z"
+      },
+      "payment_status": "approved"
+    }
+  },
+  {
+    "_id": 1159,
+    "customer_id": 396,
+    "outlet_id": 17,
+    "order_datetime": {
+      "$date": "2026-09-06T14:58:31Z"
+    },
+    "served_at": {
+      "location": "Student Center Patio",
+      "campus_area": "Central",
+      "service_date": {
+        "$date": "2026-09-06T00:00:00Z"
+      },
+      "day_of_week": "Sunday"
+    },
+    "payment_method": "card",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 134,
+        "item_name": "Ice Cream Cup",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "5.50"
+        },
+        "line_total": {
+          "$numberDecimal": "5.50"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "5.50"
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "5.50"
+      },
+      "tip_amount": {
+        "$numberDecimal": "0.99"
+      },
+      "card_brand": "visa",
+      "transaction_ref": "TXN00001159",
+      "paid_at": {
+        "$date": "2026-09-06T14:59:31Z"
+      },
+      "payment_status": "approved"
+    }
+  },
+  {
+    "_id": 1184,
+    "customer_id": 2308,
+    "outlet_id": 21,
+    "order_datetime": {
+      "$date": "2026-09-06T11:57:12Z"
+    },
+    "served_at": {
+      "location": "Dining Commons Front",
+      "campus_area": "Central",
+      "service_date": {
+        "$date": "2026-09-06T00:00:00Z"
+      },
+      "day_of_week": "Sunday"
+    },
+    "payment_method": "cash",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 169,
+        "item_name": "Iced Tea",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "2.75"
+        },
+        "line_total": {
+          "$numberDecimal": "2.75"
+        }
+      },
+      {
+        "line_nr": 2,
+        "item_id": 168,
+        "item_name": "General Tso Chicken",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "9.75"
+        },
+        "line_total": {
+          "$numberDecimal": "9.75"
+        }
+      },
+      {
+        "line_nr": 3,
+        "item_id": 165,
+        "item_name": "Vegetable Fried Rice",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "11.00"
+        },
+        "line_total": {
+          "$numberDecimal": "11.00"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "23.50"
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "23.50"
+      },
+      "tip_amount": {
+        "$numberDecimal": "0.00"
+      },
+      "card_brand": null,
+      "transaction_ref": "TXN00001184",
+      "paid_at": {
+        "$date": "2026-09-06T12:01:12Z"
+      },
+      "payment_status": "approved"
+    }
+  },
+  {
+    "_id": 1989,
+    "customer_id": 396,
+    "outlet_id": 42,
+    "order_datetime": {
+      "$date": "2026-09-10T12:57:05Z"
+    },
+    "served_at": {
+      "location": "Library Quad",
+      "campus_area": "Central",
+      "service_date": {
+        "$date": "2026-09-10T00:00:00Z"
+      },
+      "day_of_week": "Thursday"
+    },
+    "payment_method": "card",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 339,
+        "item_name": "Beef Kofta",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "12.50"
+        },
+        "line_total": {
+          "$numberDecimal": "12.50"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "12.50"
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "12.50"
+      },
+      "tip_amount": {
+        "$numberDecimal": "0.00"
+      },
+      "card_brand": "amex",
+      "transaction_ref": "TXN00001989",
+      "paid_at": {
+        "$date": "2026-09-10T12:58:05Z"
+      },
+      "payment_status": "approved"
+    }
+  },
+  {
+    "_id": 2106,
+    "customer_id": 396,
+    "outlet_id": 17,
+    "order_datetime": {
+      "$date": "2026-09-10T12:49:08Z"
+    },
+    "served_at": {
+      "location": "Student Center Patio",
+      "campus_area": "Central",
+      "service_date": {
+        "$date": "2026-09-10T00:00:00Z"
+      },
+      "day_of_week": "Thursday"
+    },
+    "payment_method": "mobile",
+    "status": "cancelled",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 137,
+        "item_name": "Strawberry Crepe",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "7.00"
+        },
+        "line_total": {
+          "$numberDecimal": "7.00"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "7.00"
+    }
+  },
+  {
+    "_id": 2517,
+    "customer_id": 396,
+    "outlet_id": 21,
+    "order_datetime": {
+      "$date": "2026-09-12T15:17:54Z"
+    },
+    "served_at": {
+      "location": "Dining Commons Front",
+      "campus_area": "Central",
+      "service_date": {
+        "$date": "2026-09-12T00:00:00Z"
+      },
+      "day_of_week": "Saturday"
+    },
+    "payment_method": "card",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 169,
+        "item_name": "Iced Tea",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "2.75"
+        },
+        "line_total": {
+          "$numberDecimal": "2.75"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "2.75"
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "2.75"
+      },
+      "tip_amount": {
+        "$numberDecimal": "0.41"
+      },
+      "card_brand": "amex",
+      "transaction_ref": "TXN00002517",
+      "paid_at": {
+        "$date": "2026-09-12T15:21:54Z"
+      },
+      "payment_status": "approved"
+    }
+  },
+  {
+    "_id": 3748,
+    "customer_id": 396,
+    "outlet_id": 29,
+    "order_datetime": {
+      "$date": "2026-09-16T12:05:18Z"
+    },
+    "served_at": {
+      "location": "Business School Courtyard",
+      "campus_area": "East Campus",
+      "service_date": {
+        "$date": "2026-09-16T00:00:00Z"
+      },
+      "day_of_week": "Wednesday"
+    },
+    "payment_method": "mobile",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 229,
+        "item_name": "Soda",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "1.50"
+        },
+        "line_total": {
+          "$numberDecimal": "1.50"
+        }
+      },
+      {
+        "line_nr": 2,
+        "item_id": 228,
+        "item_name": "Mujadara",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "10.00"
+        },
+        "line_total": {
+          "$numberDecimal": "10.00"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "9.78"
+    },
+    "promotion": {
+      "code": "FRESH15031",
+      "discount_pct": 15
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "9.78"
+      },
+      "tip_amount": {
+        "$numberDecimal": "0.00"
+      },
+      "card_brand": "visa",
+      "transaction_ref": "TXN00003748",
+      "paid_at": {
+        "$date": "2026-09-16T12:10:18Z"
+      },
+      "payment_status": "approved"
+    }
+  },
+  {
+    "_id": 14806,
+    "customer_id": 195,
+    "outlet_id": 7,
+    "order_datetime": {
+      "$date": "2026-10-24T13:25:45Z"
+    },
+    "served_at": {
+      "location": "Stadium Concourse",
+      "campus_area": "West Campus",
+      "service_date": {
+        "$date": "2026-10-24T00:00:00Z"
+      },
+      "day_of_week": "Saturday"
+    },
+    "payment_method": "card",
+    "status": "completed",
+    "items": [
+      {
+        "line_nr": 1,
+        "item_id": 55,
+        "item_name": "Gulab Jamun",
+        "quantity": 1,
+        "unit_price": {
+          "$numberDecimal": "4.25"
+        },
+        "line_total": {
+          "$numberDecimal": "4.25"
+        }
+      }
+    ],
+    "total_amount": {
+      "$numberDecimal": "4.25"
+    },
+    "payment": {
+      "amount": {
+        "$numberDecimal": "4.25"
+      },
+      "tip_amount": {
+        "$numberDecimal": "0.43"
+      },
+      "card_brand": "mastercard",
+      "transaction_ref": "TXN00014806",
+      "paid_at": {
+        "$date": "2026-10-24T13:28:45Z"
+      },
+      "payment_status": "approved"
+    }
+  }
+]

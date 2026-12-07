@@ -1,0 +1,74 @@
+[
+  {
+    "_id": 3,
+    "business_name": "Green Cart LLC",
+    "owner_name": "Rohan Green",
+    "phone": "617-283-6413",
+    "email": "greencart@huskybites-vendors.com",
+    "license_no": "BOS-FV-2023-1003",
+    "join_date": {
+      "$date": "2023-07-13T00:00:00Z"
+    },
+    "status": "active"
+  },
+  {
+    "_id": 7,
+    "business_name": "Green Eats LLC",
+    "owner_name": "Emma Campbell",
+    "phone": "617-803-2942",
+    "email": "greeneats@huskybites-vendors.com",
+    "license_no": "BOS-FV-2020-1007",
+    "join_date": {
+      "$date": "2024-10-20T00:00:00Z"
+    },
+    "status": "active"
+  },
+  {
+    "_id": 8,
+    "business_name": "Street Oven LLC",
+    "owner_name": "Adam Gupta",
+    "phone": "617-464-1431",
+    "email": "streetoven@huskybites-vendors.com",
+    "license_no": "BOS-FV-2021-1008",
+    "join_date": {
+      "$date": "2025-08-16T00:00:00Z"
+    },
+    "status": "active"
+  },
+  {
+    "_id": 17,
+    "business_name": "Midnight Spoon LLC",
+    "owner_name": "Nora Rivera",
+    "phone": "617-773-1654",
+    "email": "midnightspoon@huskybites-vendors.com",
+    "license_no": "BOS-FV-2023-1017",
+    "join_date": {
+      "$date": "2026-01-14T00:00:00Z"
+    },
+    "status": "active"
+  },
+  {
+    "_id": 21,
+    "business_name": "Campus Table LLC",
+    "owner_name": "Amir Johnson",
+    "phone": "617-682-5660",
+    "email": "campustable@huskybites-vendors.com",
+    "license_no": "BOS-FV-2020-1021",
+    "join_date": {
+      "$date": "2025-12-20T00:00:00Z"
+    },
+    "status": "active"
+  },
+  {
+    "_id": 29,
+    "business_name": "Fresh Bites LLC",
+    "owner_name": "Nathan Campbell",
+    "phone": "617-353-7358",
+    "email": "freshbites@huskybites-vendors.com",
+    "license_no": "BOS-FV-2021-1029",
+    "join_date": {
+      "$date": "2025-06-26T00:00:00Z"
+    },
+    "status": "active"
+  }
+]

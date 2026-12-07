@@ -1,0 +1,102 @@
+[
+  {
+    "_id": 260,
+    "customer_id": 396,
+    "outlet_id": 17,
+    "rating": 2,
+    "comment": "The ice cream cup was overcooked. Way too expensive. Would not recommend.",
+    "review_date": {
+      "$date": "2026-09-08T00:00:00Z"
+    }
+  },
+  {
+    "_id": 707,
+    "customer_id": 2308,
+    "outlet_id": 21,
+    "rating": 4,
+    "comment": "The vegetable fried rice was amazing. Friendly staff. Best spot near my classes.",
+    "review_date": {
+      "$date": "2026-09-19T00:00:00Z"
+    }
+  },
+  {
+    "_id": 876,
+    "customer_id": 396,
+    "outlet_id": 29,
+    "rating": 1,
+    "comment": null,
+    "review_date": {
+      "$date": "2026-09-17T00:00:00Z"
+    }
+  },
+  {
+    "_id": 1394,
+    "customer_id": 98,
+    "outlet_id": 57,
+    "rating": 5,
+    "comment": "The spaghetti meatballs was amazing. Great value for the price.",
+    "review_date": {
+      "$date": "2026-09-29T00:00:00Z"
+    }
+  },
+  {
+    "_id": 1631,
+    "customer_id": 396,
+    "outlet_id": 57,
+    "rating": 3,
+    "comment": "The iced tea was fine but nothing special. A little pricey.",
+    "review_date": {
+      "$date": "2026-10-04T00:00:00Z"
+    }
+  },
+  {
+    "_id": 1676,
+    "customer_id": 396,
+    "outlet_id": 50,
+    "rating": 5,
+    "comment": "The mango lassi was amazing. Big portions.",
+    "review_date": {
+      "$date": "2026-09-29T00:00:00Z"
+    }
+  },
+  {
+    "_id": 1880,
+    "customer_id": 2308,
+    "outlet_id": 17,
+    "rating": 4,
+    "comment": null,
+    "review_date": {
+      "$date": "2026-10-01T00:00:00Z"
+    }
+  },
+  {
+    "_id": 3032,
+    "customer_id": 396,
+    "outlet_id": 50,
+    "rating": 5,
+    "comment": "The iced tea was delicious. Friendly staff.",
+    "review_date": {
+      "$date": "2026-10-20T00:00:00Z"
+    }
+  },
+  {
+    "_id": 3757,
+    "customer_id": 396,
+    "outlet_id": 17,
+    "rating": 3,
+    "comment": "The ice cream cup was fine but nothing special. Service was slow at lunch.",
+    "review_date": {
+      "$date": "2026-11-07T00:00:00Z"
+    }
+  },
+  {
+    "_id": 3918,
+    "customer_id": 396,
+    "outlet_id": 7,
+    "rating": 2,
+    "comment": "The gulab jamun was overcooked. Would not recommend.",
+    "review_date": {
+      "$date": "2026-11-09T00:00:00Z"
+    }
+  }
+]

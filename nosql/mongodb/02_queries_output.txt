@@ -1,0 +1,110 @@
+
+M1. Vegetarian dishes without dairy
+-----------------------------------
+outlet              cuisine   item                  price  allergens
+------------------  --------  --------------------  -----  --------------
+Big Shack Truck 1   Japanese  Miso Soup             4.00   soy
+Big Shack Truck 2   Chinese   Hot and Sour Soup     4.25   egg, soy
+Street Oven Cafe 2  Indian    Samosa (2 pcs)        4.25   gluten
+Big Shack Truck 1   Japanese  Edamame               4.50   soy
+Campus Table Cafe   Chinese   Hot and Sour Soup     4.50   egg, soy
+Red Bowl Truck      Vegan     Lentil Soup           5.50   (none)
+Campus Table Cafe   Chinese   Spring Rolls          5.50   gluten
+Big Shack Truck 2   Chinese   Spring Rolls          5.75   gluten
+Big Shack Truck 1   Japanese  Vegetable Tempura     6.50   egg, gluten
+Red Bowl Truck      Vegan     Kale Caesar           7.50   gluten, sesame
+Big Shack Truck 1   Japanese  Avocado Roll          8.50   (none)
+Campus Table Cafe   Chinese   Kung Pao Tofu         9.75   peanut, soy
+Red Bowl Truck      Vegan     Tofu Banh Mi          10.00  gluten, soy
+Big Shack Truck 2   Chinese   Vegetable Fried Rice  10.25  egg, soy
+Street Oven Cafe 2  Indian    Chana Masala          10.75  (none)
+Red Bowl Truck      Vegan     Buddha Bowl           11.00  sesame
+Big Shack Truck 2   Chinese   Kung Pao Tofu         11.00  peanut, soy
+Campus Table Cafe   Chinese   Vegetable Fried Rice  11.00  egg, soy
+(18 rows)
+
+M2. Revenue per vendor (completed orders only)
+----------------------------------------------
+vendor_id  vendor              orders  revenue  outlets
+---------  ------------------  ------  -------  ---------------------
+21         Campus Table LLC    3       66.58    Campus Table Cafe
+17         Midnight Spoon LLC  1       35.75    Midnight Spoon Cafe 1
+3          Green Cart LLC      1       35.25    Green Cart Cafe 2
+8          Street Oven LLC     1       19.35    Street Oven Cafe 2
+33         Big Shack LLC       1       15.75    Big Shack Truck 2
+27         Red Bowl LLC        1       13.00    Red Bowl Truck
+(6 rows)
+
+M3. Average rating per outlet, with the worst comment
+-----------------------------------------------------
+outlet                 avg_rating  reviews  stored_avg_all_reviews  worst_rating  worst_comment
+---------------------  ----------  -------  ----------------------  ------------  -------------------------------------------
+Campus Table Cafe      2           3        2.80                    1             The bubble tea was cold. Waited over 20
+                                                                                  minutes.
+Midnight Spoon Cafe 1  3.5         2        3.04                    3             The waffle sundae was decent. Service was
+                                                                                  slow at lunch. A little pricey.
+Green Cart Cafe 2      4.5         2        3.94                    4             The spaghetti meatballs was delicious. Will
+                                                                                  definitely come back.
+Street Oven Cafe 2     4.5         2        4.54                    4             The paneer butter masala was delicious.
+                                                                                  Super quick service. Will definitely come
+                                                                                  back.
+Red Bowl Truck         5           1        4.01                    5             -
+(5 rows)
+
+M4. Item analysis for outlet 21
+-------------------------------
+item                  on_menu  price  units_sold  revenue  review_mentions  review_avg  suggestion
+--------------------  -------  -----  ----------  -------  ---------------  ----------  ----------------------------
+Beef Lo Mein          false    10.25  0           0.00     0                -           already off the menu
+General Tso Chicken   true     10.25  0           0.00     1                3           no sales: consider removing
+Kung Pao Tofu         true     9.75   0           0.00     0                -           no sales: consider removing
+Hot and Sour Soup     true     4.50   1           4.50     0                -           keep
+Iced Tea              false    2.75   1           2.75     0                -           already off the menu
+Pork Dumplings        true     6.25   1           6.25     1                2           poor feedback: check quality
+Spring Rolls          true     5.50   1           5.50     0                -           keep
+Vegetable Fried Rice  true     11.00  2           22.00    0                -           keep
+Bubble Tea            true     6.75   4           27.00    1                1           poor feedback: check quality
+(9 rows)
+
+M5. Soft-delete General Tso Chicken at outlet 21: matched 1, modified 1
+
+M5. Menu of outlet 21 after the update
+--------------------------------------
+item                  is_available
+--------------------  ------------
+Spring Rolls          true
+Pork Dumplings        true
+Bubble Tea            true
+Beef Lo Mein          false
+Vegetable Fried Rice  true
+Kung Pao Tofu         true
+Hot and Sour Soup     true
+General Tso Chicken   false
+Iced Tea              false
+(9 rows)
+(restored: General Tso Chicken is available again)
+
+M6a. Revenue by location (completed orders)
+-------------------------------------------
+location                 orders  revenue  outlets
+-----------------------  ------  -------  ---------------------
+Dining Commons Front     3       66.58    Campus Table Cafe
+Student Center Patio     1       35.75    Midnight Spoon Cafe 1
+Innovation Hub Entrance  1       35.25    Green Cart Cafe 2
+Bookstore Plaza          1       19.35    Street Oven Cafe 2
+Chapel Lawn              1       15.75    Big Shack Truck 2
+Residence Hall Green     1       13.00    Red Bowl Truck
+(6 rows)
+
+M6b. Revenue by weekday and meal period
+---------------------------------------
+day_of_week  period             orders  revenue
+-----------  -----------------  ------  -------
+Tuesday      afternoon (15-17)  1       42.00
+Wednesday    lunch (11-15)      2       35.85
+Monday       lunch (11-15)      1       35.75
+Thursday     dinner (17+)       1       35.25
+Tuesday      lunch (11-15)      1       15.75
+Monday       dinner (17+)       1       13.00
+Thursday     afternoon (15-17)  1       8.08
+(7 rows)

@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.vercel
+venv/
+.venv/
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Kept local only: homework and submitted milestone PDFs
+homework4/
+Homework4.pdf
+*.pdf

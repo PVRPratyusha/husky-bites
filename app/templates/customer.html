@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Find Food - Husky Bites{% endblock %}
+{% block content %}
+<section class="panel controls">
+  <h1>Find food near me</h1>
+  <div class="control-row">
+    <label>Customer ID or full name
+      <input type="text" id="customerQuery" placeholder="e.g. 2004 or Jane Doe">
+    </label>
+    <label>Date &amp; time
+      <input type="datetime-local" id="whenInput"
+             value="{{ default_when }}"
+             min="{{ data_start }}T00:00" max="{{ data_end }}T23:59">
+    </label>
+    <label>Map style
+      <select id="mapStyleInput">
+        <option value="auto" selected>Auto (day/night)</option>
+        <option value="day">Day</option>
+        <option value="night">Night</option>
+      </select>
+    </label>
+    <label>Allergy to avoid
+      <select id="allergenInput">
+        <option value="">none</option>
+        {% for a in allergens %}
+        <option value="{{ a }}">{{ a }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button id="searchBtn">Find food</button>
+  </div>
+  <p class="hint">
+    Lat/lon: <span id="latLonLabel">{{ default_lat }}, {{ default_lon }}</span>
+    &mdash; click anywhere on the map, or drag the blue pin, to search from a different spot.
+    Data only exists for {{ data_start }} to {{ data_end }}, so the date/time above is limited to that window.
+  </p>
+  <p id="customerStatus" class="hint">Enter your ID or name above (it's only looked up when you leave the field &mdash; we never list other customers) to see your friends' recommendations and to place an order.</p>
+</section>
+
+<section class="panel hidden" id="recommendationsPanel">
+  <h2>Recommended by your friends</h2>
+  <p class="hint">Outlets your friends have favorited that you haven't ordered from yet.</p>
+  <div id="recommendationsList" class="results-list"></div>
+</section>
+
+<section class="layout">
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-legend">
+      <div><span class="swatch" style="background:#257de0"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16V7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v9"/><path d="M14 10h4.3a1 1 0 0 1 .8.4l2 2.6a1 1 0 0 1 .2.6V16a1 1 0 0 1-1 1h-1.2"/><path d="M9 17h4"/><circle cx="6" cy="17.3" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/></svg></span>food truck</div>
+      <div><span class="swatch" style="background:#f47230"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.2 4h15.6l1.2 5.5"/><path d="M3 9.5a2.3 2.3 0 0 0 4.5.6 2.3 2.3 0 0 0 4.5-.6 2.3 2.3 0 0 0 4.5-.6 2.3 2.3 0 0 0 4.5.6"/><path d="M4.5 10v9.5h15V10"/><path d="M9.5 19.5v-5.5h5v5.5"/></svg></span>fixed store</div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="panel" id="resultsPanel">
+      <h2>Open now, nearest first</h2>
+      <div id="resultsList" class="results-list"><p class="muted">Run a search to see outlets.</p></div>
+    </div>
+
+    <div class="panel hidden" id="menuPanel">
+      <h2 id="menuOutletName"></h2>
+      <div id="menuList" class="menu-list"></div>
+    </div>
+
+    <div class="panel hidden" id="cartPanel">
+      <h2>Your order</h2>
+      <div id="cartList" class="cart-list"></div>
+      <p>Subtotal (estimate): $<span id="cartSubtotal">0.00</span></p>
+      <p class="hint">Ordering as: <span id="orderingAs">not identified yet &mdash; enter your ID/name at the top of the page</span></p>
+      <label>Payment method
+        <select id="paymentMethod">
+          <option value="cash">cash</option>
+          <option value="card">card</option>
+          <option value="mobile">mobile</option>
+        </select>
+      </label>
+      <label>Promotion code (optional)
+        <input type="text" id="promoCode" placeholder="e.g. SAVE10">
+      </label>
+      <button id="placeOrderBtn">Place order</button>
+      <div id="orderResult"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  window.HB = {
+    defaultLat: {{ default_lat }},
+    defaultLon: {{ default_lon }}
+  };
+</script>
+<script src="/static/js/customer.js"></script>
+{% endblock %}

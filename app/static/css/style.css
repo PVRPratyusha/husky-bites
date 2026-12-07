@@ -1,0 +1,158 @@
+:root {
+  --red: #c8102e;           /* brand chrome only (header, buttons) - never a data color */
+  --ink: #1b1b1b;
+  --muted: #6b6b6b;
+  --bg: #f6f5f3;
+  --header: #1b1b1b;        /* Northeastern black */
+  --card: #ffffff;
+  --border: #e3e2de;
+
+  /* Categorical data colors (validated palette, fixed order - see dataviz skill) */
+  --series-truck: #257de0;     /* slot 1 blue: food truck identity (map, pills) */
+  --series-store: #f47230;     /* slot 2 orange: fixed store identity (map, pills) */
+  --series-demand: #00b894;    /* slot 3 aqua: single-series "demand by cuisine" chart */
+  --series-revenue: #257de0;   /* slot 1 blue: single-series "revenue by outlet" chart */
+
+  /* Status colors (fixed scale, never reused for series identity) */
+  --status-good: #0aac23;
+  --status-critical: #dc3c3d;
+  --status-warning-text: #9a6300;  /* darkened step of the warning hue, for readable text */
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px;
+  background: var(--header);
+  border-bottom: 3px solid var(--red);
+  color: white;
+}
+.topbar .brand {
+  display: flex; align-items: center; gap: 10px;
+  color: white; font-weight: 700; text-decoration: none; font-size: 1.15rem; letter-spacing: .2px;
+}
+.topbar nav a { color: white; margin-left: 22px; text-decoration: none; opacity: .8; }
+.topbar nav a:hover { opacity: 1; }
+.topbar nav a.active {
+  opacity: 1; text-decoration: underline; text-decoration-color: var(--red);
+  text-decoration-thickness: 2px; text-underline-offset: 6px;
+}
+
+.content { max-width: 1100px; margin: 0 auto; padding: 20px; }
+.footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 20px; }
+
+.hero { text-align: center; padding: 40px 0; }
+.hero-cards { display: flex; gap: 20px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+.hero .card {
+  display: block; width: 280px; padding: 20px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: var(--ink);
+}
+.hero .card h2 { color: var(--red); margin-top: 0; }
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+.panel h1 { margin-top: 0; }
+.panel.hidden { display: none; }
+
+.control-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+.control-row label { display: flex; flex-direction: column; font-size: .85rem; color: var(--muted); gap: 4px; }
+.control-row input, .control-row select { padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: .95rem; }
+button {
+  background: var(--red); color: white; border: none; border-radius: 6px;
+  padding: 9px 16px; font-size: .95rem; cursor: pointer; height: 36px;
+}
+button:hover { opacity: .9; }
+button:disabled { opacity: .5; cursor: default; }
+.hint { color: var(--muted); font-size: .82rem; margin-bottom: 0; }
+.muted { color: var(--muted); }
+
+.layout { display: grid; grid-template-columns: 1fr 360px; gap: 18px; }
+.map-wrap { position: relative; }
+#map { height: 480px; border-radius: 10px; border: 1px solid var(--border); background: #0b0b0b; }
+/* "Night" mode: invert only the basemap tiles (zero extra API/key needed),
+   leaving the colored outlet markers (a different Leaflet pane) untouched. */
+#map.night-mode .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+.map-legend {
+  position: absolute; z-index: 1000; top: 10px; right: 10px;
+  background: rgba(255,255,255,0.92); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: .8rem;
+}
+.outlet-pin {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; line-height: 1;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(11,11,11,0.4);
+}
+.map-legend .swatch {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%; font-size: 11px;
+  margin-right: 5px; vertical-align: middle;
+}
+
+.results-list, .menu-list, .cart-list { max-height: 320px; overflow-y: auto; }
+.result-item, .menu-item, .cart-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--border); gap: 10px;
+}
+.result-item:last-child, .menu-item:last-child, .cart-item:last-child { border-bottom: none; }
+.result-item { cursor: pointer; }
+.menu-item button, .cart-item button { flex-shrink: 0; white-space: nowrap; }
+#recommendationsList { max-height: none; }
+#cartPanel label {
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: .85rem; color: var(--muted); margin-bottom: 10px;
+}
+#cartPanel label input, #cartPanel label select {
+  padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: .95rem;
+}
+.result-item:hover { background: #faf4f1; }
+.result-item .meta, .menu-item .meta { font-size: .78rem; color: var(--muted); }
+.pill {
+  display: inline-block; font-size: .7rem; padding: 2px 7px; border-radius: 10px;
+  background: #eee; color: var(--muted); margin-left: 6px;
+}
+.pill.truck { background: #e8f1fc; color: var(--series-truck); }
+.pill.store { background: #fdeee4; color: #b5531c; }     /* darkened orange for text contrast */
+.pill.veg   { background: #e2f7f1; color: #00754f; }     /* darkened aqua for text contrast */
+
+.data-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.data-table th, .data-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); font-size: .88rem; }
+.data-table th { color: var(--muted); font-weight: 600; }
+
+.stat-row { display: flex; gap: 20px; flex-wrap: wrap; }
+.stat { text-align: center; min-width: 110px; }
+.stat span { display: block; font-size: 1.5rem; font-weight: 700; color: var(--red); }
+.stat label { color: var(--muted); font-size: .8rem; }
+
+#orderResult { margin-top: 10px; font-size: .9rem; }
+/* Status colors (fixed scale) - always paired with an icon, never color alone */
+.ok  { color: var(--status-good); }
+.ok::before  { content: "\2713  "; } /* check mark */
+.err { color: var(--status-critical); }
+.err::before { content: "\2717  "; } /* cross mark */
+
+.demand-quiet    { color: var(--status-good); }
+.demand-moderate { color: var(--status-warning-text); }
+.demand-busy     { color: var(--status-critical); }
+.demand-quiet::before, .demand-moderate::before, .demand-busy::before { content: "\25cf  "; } /* bullet */
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+}

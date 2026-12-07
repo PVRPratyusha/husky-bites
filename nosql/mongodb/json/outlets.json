@@ -1,0 +1,814 @@
+[
+  {
+    "_id": 17,
+    "vendor_id": 17,
+    "name": "Midnight Spoon Cafe 1",
+    "outlet_type": "fixed store",
+    "cuisine": {
+      "name": "Desserts",
+      "description": "Ice cream, crepes and sweets"
+    },
+    "active_status": "active",
+    "store": {
+      "building_name": "Student Center",
+      "unit_no": "G-17",
+      "seating_capacity": 0,
+      "square_feet": 1273
+    },
+    "menu": [
+      {
+        "item_id": 134,
+        "item_name": "Ice Cream Cup",
+        "category": "dessert",
+        "price": {
+          "$numberDecimal": "5.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 135,
+        "item_name": "Nutella Crepe",
+        "category": "dessert",
+        "price": {
+          "$numberDecimal": "7.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "egg",
+          "gluten",
+          "tree nut"
+        ]
+      },
+      {
+        "item_id": 136,
+        "item_name": "Waffle Sundae",
+        "category": "dessert",
+        "price": {
+          "$numberDecimal": "8.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 137,
+        "item_name": "Strawberry Crepe",
+        "category": "dessert",
+        "price": {
+          "$numberDecimal": "7.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "egg",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 138,
+        "item_name": "Iced Tea",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "2.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      }
+    ]
+  },
+  {
+    "_id": 21,
+    "vendor_id": 21,
+    "name": "Campus Table Cafe",
+    "outlet_type": "fixed store",
+    "cuisine": {
+      "name": "Chinese",
+      "description": "Noodles, dumplings and stir fry"
+    },
+    "active_status": "active",
+    "store": {
+      "building_name": "Dining Commons",
+      "unit_no": "G-17",
+      "seating_capacity": 30,
+      "square_feet": 914
+    },
+    "menu": [
+      {
+        "item_id": 161,
+        "item_name": "Spring Rolls",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "5.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 162,
+        "item_name": "Pork Dumplings",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "6.25"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "gluten",
+          "soy"
+        ]
+      },
+      {
+        "item_id": 163,
+        "item_name": "Bubble Tea",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "6.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 164,
+        "item_name": "Beef Lo Mein",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "10.25"
+        },
+        "is_vegetarian": false,
+        "is_available": false,
+        "allergens": [
+          "gluten",
+          "soy"
+        ]
+      },
+      {
+        "item_id": 165,
+        "item_name": "Vegetable Fried Rice",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "11.00"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "egg",
+          "soy"
+        ]
+      },
+      {
+        "item_id": 166,
+        "item_name": "Kung Pao Tofu",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "9.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "peanut",
+          "soy"
+        ]
+      },
+      {
+        "item_id": 167,
+        "item_name": "Hot and Sour Soup",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "4.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "egg",
+          "soy"
+        ]
+      },
+      {
+        "item_id": 168,
+        "item_name": "General Tso Chicken",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "10.25"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "soy"
+        ]
+      },
+      {
+        "item_id": 169,
+        "item_name": "Iced Tea",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "2.75"
+        },
+        "is_vegetarian": true,
+        "is_available": false,
+        "allergens": []
+      }
+    ]
+  },
+  {
+    "_id": 42,
+    "vendor_id": 29,
+    "name": "Fresh Bites Cafe 2",
+    "outlet_type": "fixed store",
+    "cuisine": {
+      "name": "Middle Eastern",
+      "description": "Kebabs and rice plates"
+    },
+    "active_status": "active",
+    "store": {
+      "building_name": "Central Library",
+      "unit_no": "G-23",
+      "seating_capacity": 60,
+      "square_feet": 1228
+    },
+    "menu": [
+      {
+        "item_id": 337,
+        "item_name": "Mujadara",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "10.00"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 338,
+        "item_name": "Tabbouleh",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "6.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 339,
+        "item_name": "Beef Kofta",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "13.00"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 340,
+        "item_name": "Chicken Kebab Plate",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "13.25"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 341,
+        "item_name": "Iced Tea",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "2.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 342,
+        "item_name": "Bottled Water",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "1.50"
+        },
+        "is_vegetarian": true,
+        "is_available": false,
+        "allergens": []
+      }
+    ]
+  },
+  {
+    "_id": 50,
+    "vendor_id": 8,
+    "name": "Street Oven Cafe 2",
+    "outlet_type": "fixed store",
+    "cuisine": {
+      "name": "Indian",
+      "description": "Curries, wraps and rice bowls"
+    },
+    "active_status": "active",
+    "store": {
+      "building_name": "Bookstore Building",
+      "unit_no": "G-40",
+      "seating_capacity": 60,
+      "square_feet": 1263
+    },
+    "menu": [
+      {
+        "item_id": 401,
+        "item_name": "Mango Lassi",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "4.25"
+        },
+        "is_vegetarian": true,
+        "is_available": false,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 402,
+        "item_name": "Chicken Tikka Masala",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "11.25"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 403,
+        "item_name": "Garlic Naan",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "3.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 404,
+        "item_name": "Paneer Butter Masala",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "12.00"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 405,
+        "item_name": "Chana Masala",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "10.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 406,
+        "item_name": "Samosa (2 pcs)",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "4.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 407,
+        "item_name": "Iced Tea",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "3.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 408,
+        "item_name": "Bottled Water",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "1.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 409,
+        "item_name": "Soda",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "2.00"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      }
+    ]
+  },
+  {
+    "_id": 57,
+    "vendor_id": 3,
+    "name": "Green Cart Cafe 2",
+    "outlet_type": "fixed store",
+    "cuisine": {
+      "name": "Italian",
+      "description": "Pasta, pizza and paninis"
+    },
+    "active_status": "active",
+    "store": {
+      "building_name": "Innovation Hub",
+      "unit_no": "G-17",
+      "seating_capacity": 30,
+      "square_feet": 779
+    },
+    "menu": [
+      {
+        "item_id": 458,
+        "item_name": "Tiramisu",
+        "category": "dessert",
+        "price": {
+          "$numberDecimal": "6.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "egg",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 459,
+        "item_name": "Spaghetti Meatballs",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "12.75"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 460,
+        "item_name": "Pepperoni Pizza Slice",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "5.50"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 461,
+        "item_name": "Garlic Knots",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "5.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 462,
+        "item_name": "Penne Alfredo",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "11.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 463,
+        "item_name": "Chicken Pesto Panini",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "10.75"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten",
+          "tree nut"
+        ]
+      },
+      {
+        "item_id": 464,
+        "item_name": "Iced Tea",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "3.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      }
+    ]
+  },
+  {
+    "_id": 7,
+    "vendor_id": 7,
+    "name": "Green Eats Truck",
+    "outlet_type": "food truck",
+    "cuisine": {
+      "name": "Indian",
+      "description": "Curries, wraps and rice bowls"
+    },
+    "active_status": "active",
+    "truck": {
+      "plate_no": "MA-FT-6577",
+      "truck_length_ft": 18,
+      "max_orders_per_hour": 15
+    },
+    "menu": [
+      {
+        "item_id": 54,
+        "item_name": "Lamb Biryani",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "12.25"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 55,
+        "item_name": "Gulab Jamun",
+        "category": "dessert",
+        "price": {
+          "$numberDecimal": "4.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 56,
+        "item_name": "Garlic Naan",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "3.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 57,
+        "item_name": "Chicken Tikka Masala",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "14.00"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 58,
+        "item_name": "Mango Lassi",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "4.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 59,
+        "item_name": "Chana Masala",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "11.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 60,
+        "item_name": "Paneer Butter Masala",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "10.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 61,
+        "item_name": "Iced Tea",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "3.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      }
+    ]
+  },
+  {
+    "_id": 29,
+    "vendor_id": 29,
+    "name": "Fresh Bites Truck 1",
+    "outlet_type": "food truck",
+    "cuisine": {
+      "name": "Middle Eastern",
+      "description": "Kebabs and rice plates"
+    },
+    "active_status": "active",
+    "truck": {
+      "plate_no": "MA-FT-1221",
+      "truck_length_ft": 14,
+      "max_orders_per_hour": 19
+    },
+    "menu": [
+      {
+        "item_id": 223,
+        "item_name": "Chicken Kebab Plate",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "11.25"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "dairy"
+        ]
+      },
+      {
+        "item_id": 224,
+        "item_name": "Tabbouleh",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "6.25"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 225,
+        "item_name": "Beef Kofta",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "12.75"
+        },
+        "is_vegetarian": false,
+        "is_available": true,
+        "allergens": [
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 226,
+        "item_name": "Fattoush",
+        "category": "side",
+        "price": {
+          "$numberDecimal": "6.50"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "gluten"
+        ]
+      },
+      {
+        "item_id": 227,
+        "item_name": "Knafeh",
+        "category": "dessert",
+        "price": {
+          "$numberDecimal": "5.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": [
+          "dairy",
+          "gluten",
+          "tree nut"
+        ]
+      },
+      {
+        "item_id": 228,
+        "item_name": "Mujadara",
+        "category": "entree",
+        "price": {
+          "$numberDecimal": "10.00"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 229,
+        "item_name": "Soda",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "2.00"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 230,
+        "item_name": "Iced Tea",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "3.00"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      },
+      {
+        "item_id": 231,
+        "item_name": "Bottled Water",
+        "category": "drink",
+        "price": {
+          "$numberDecimal": "1.75"
+        },
+        "is_vegetarian": true,
+        "is_available": true,
+        "allergens": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,876 @@
+% =====================================================================
+% Husky Bites - Project Milestone 6: NoSQL implementation (draft)
+% Compile from this folder:   tectonic milestone6.tex
+%
+% Screenshots are in figures/. A missing file shows a red placeholder
+% box with the expected file name.
+% All results were produced by nosql/mongodb/02_queries.js and
+% nosql/neo4j/02_queries.cypher on 6 December 2026, from the data
+% generated for 1 Sep - 10 Dec 2026.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}  % tables that may continue on the next page
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}  % \FloatBarrier keeps figures inside their section
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small, labelfont=bf}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{1.5em}  % lets long code names rebreak lines
+% let floats share pages with text instead of leaving gaps
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\arraystretch}{1.2}
+
+% table cells: ragged right, so narrow columns keep normal word spacing
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{2.2cm}}
+
+% Code names in typewriter font that may break after / _ . < so long
+% names (sp_place_order, /api/...) do not run past the margin.
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_\do\<\do\.}
+\makeatother
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\fillin}[1]{\textcolor{red}{[FILL IN: #1]}}
+
+% \screenshot[width]{file name in figures/}{caption}
+\newcommand{\screenshot}[3][0.9\linewidth]{%
+  \begin{figure}[!htbp]
+    \centering
+    \IfFileExists{figures/#2}{%
+      \includegraphics[width=#1]{figures/#2}%
+    }{%
+      \fbox{\parbox[c][3.5cm][c]{0.85\linewidth}{\centering
+        \textcolor{red}{Screenshot to add: \texttt{figures/\detokenize{#2}}}}}%
+    }
+    \caption{#3}
+  \end{figure}}
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{200,200,200}
+\definecolor{kw}{RGB}{0,0,170}
+\definecolor{str}{RGB}{170,30,30}
+\definecolor{cmt}{RGB}{90,120,90}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{kw}\bfseries,
+  stringstyle=\color{str},
+  commentstyle=\color{cmt}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codeframe},
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, xleftmargin=4pt, xrightmargin=4pt
+}
+% MongoDB (JavaScript) and Cypher highlighting for listings
+\lstdefinelanguage{JavaScript}{
+  keywords={const, let, function, return, for, if, true, false, null, new},
+  morekeywords=[2]{db, print, show},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]", morestring=[b]'
+}
+\lstdefinelanguage{Cypher}{
+  keywords={MATCH, OPTIONAL, WHERE, AND, OR, NOT, EXISTS, RETURN, WITH, AS, ORDER, BY,
+            DESC, LIMIT, CREATE, CONSTRAINT, FOR, REQUIRE, IS, UNIQUE, IF, DISTINCT,
+            DETACH, DELETE, CALL},
+  sensitive=false, morecomment=[l]{//}, morestring=[b]', morestring=[b]"
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+% Title page (same layout as Milestones 4 and 5)
+% ---------------------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+  \includegraphics[width=0.3\linewidth]{figures/neu_seal.png}\par
+  \vspace{1.2cm}
+  {\Large\bfseries Project Title: Husky Bites\par}
+  \vspace{0.3cm}
+  {\large\bfseries Project Milestone 6: NoSQL Implementation (MongoDB and Neo4j)\par}
+  \vspace{0.8cm}
+  {\bfseries Group 8\par}
+  \vspace{0.4cm}
+  {\bfseries Course IE6700: Data Management for Analytics\par}
+  {\bfseries Course Instructor: Xuemin Jin\par}
+  \vspace{0.8cm}
+  \textbf{Student 1}: Venkata Raja Pratyusha Pillalamarri\par
+  (\textcolor{blue}{pillalamarri.v@northeastern.edu})\par
+  \vspace{0.4cm}
+  \textbf{Student 2}: Mithila Krishna Shashikala\par
+  (\textcolor{blue}{krishnashashikala.m@northeastern.edu})\par
+  \vspace{0.8cm}
+  {\bfseries 6th December, 2026\par}
+  \vfill
+  \raggedright
+  \textbf{Percentage of effort contributed by Student 1: 50\%}\par
+  \textbf{Percentage of effort contributed by Student 2: 50\%}\par
+  \vspace{0.5cm}
+  \textbf{Signature of student 1:} Venkata Raja Pratyusha Pillalamarri\par
+  \textbf{Signature of student 2:} Mithila Krishna Shashikala\par
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------
+\section{Introduction}
+
+Milestones~4 and~5 built Husky Bites in MySQL (22 tables) with a Python web application. This
+milestone implements the same data, now extended to 10 December 2026 to cover the presentation day
+(Section~\ref{sec:data}), in two NoSQL databases:
+
+\begin{itemize}
+  \item \textbf{MongoDB}, a document database: an order is stored as one document with its lines
+        and payment inside it, and an outlet as one document with its menu inside it.
+  \item \textbf{Neo4j}, a graph database: customers, outlets, vendors, orders and dishes are nodes,
+        and friendships, favorites, reviews and orders are relationships between them.
+\end{itemize}
+
+MongoDB suits questions about self-contained records (an order and everything in it, a menu and its
+allergens); Neo4j suits questions that follow connections (``what do my friends like that I have not
+tried?''). Building both from the same records allows a direct comparison with each other and with MySQL.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}LP{5.6cm}@{}}
+\toprule
+Requirement & Where it is met \\
+\midrule
+Implementation in MongoDB or Neo4j, using the MySQL data and structure & Both: Sections~\ref{sec:mongo} and~\ref{sec:neo}; data from \code{data.sql} (Section~\ref{sec:data}) \\
+3--5 collections, 5--10 records each & MongoDB: 5 collections with 6, 7, 10, 10 and 10 documents \\
+At least 3 queries created and tested & 10 queries: M1--M6 (MongoDB), N1--N4 (Neo4j) \\
+Implementation details and query results & Code listings and result screenshots for every query \\
+\bottomrule
+\end{tabularx}
+\caption{Milestone requirements and where this report meets them.}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Data from MySQL}\label{sec:data}
+
+\textbf{The MySQL data set.} The data generator now covers 1 September to 10 December 2026 (101 days
+instead of 74). Order and review volumes rose in proportion, keeping each day as busy as before, and the
+new weeks follow the campus calendar:
+
+\begin{itemize}
+  \item \textbf{Thanksgiving break (25--29 November):} most trucks stay home, fixed stores open short
+        hours and close on Thanksgiving Day, and demand halves. Orders fall from about 1,900 a week to 654.
+  \item \textbf{End of semester:} the football season ends on 21 November; December has a Winter
+        Concert (3 December), a Winter Lights Festival (5 December) and a Capstone Project Expo (8 December).
+  \item \textbf{Supply costs:} the generator's rule that each vendor's supply cost is 45--110\% of its
+        sales is now kept exactly (it had been approximate; see Section~\ref{sec:challenges}).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& Milestones 4--5 & This milestone \\
+\midrule
+Period & 1 Sep -- 13 Nov 2026 & 1 Sep -- 10 Dec 2026 \\
+Orders / order lines & 20,000 / 38,268 & 27,300 / 52,646 \\
+Reviews & 4,500 & 6,100 \\
+Rows in all 22 tables & 103,214 & 134,606 \\
+Vendors making a loss & 7 of 40 & 3 of 40 \\
+Validation checks failing & 0 of 24 & 0 of 24 \\
+\bottomrule
+\end{tabular}
+\caption{The MySQL data before and after the extension. The new data was first loaded into a
+separate test database and validated there, then loaded into \code{husky_bites}.}
+\end{table}
+
+The script \code{nosql/build_sample.py} reads the INSERT statements in \code{data.sql}, takes a
+connected slice of the data, and writes one load script per database, so both databases can be rebuilt
+from scratch, as with the MySQL scripts.
+
+\textbf{How the slice was chosen.} Random rows would break links (an order could point to an outlet
+outside the sample), so the slice is built around one customer and the records connected to them:
+
+\begin{enumerate}
+  \item \textbf{Customers (10):} customer 195 (Jack Joshi), the example used by Q21 in Milestone~4,
+        7 of their 9 friends, and 2 friends of friends (so a graph query can find people two steps away).
+  \item \textbf{Outlets (7):} outlets these customers use most. Big Shack LLC owns two of them, and one
+        (Big Shack Truck~1) has no order in the sample, to test that queries still show it.
+  \item \textbf{Vendors (6):} the owners of those outlets.
+  \item \textbf{Orders (10):} chosen to cover every case: all 4 orders customer 195 placed at these
+        outlets (one cancelled without a payment, one cancelled and refunded), two orders with a
+        promotion, and orders with 1 to 4 lines.
+  \item \textbf{Reviews (10):} ratings from 1 to 5, with and without a comment.
+\end{enumerate}
+
+The script checks that every order and review in the slice refers to a customer and an outlet that are
+also in it. Values are copied unchanged from MySQL, including the stored \code{avg_rating} of each
+outlet, which MySQL computes over all 6,100 reviews.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lrll@{}}
+\toprule
+Entity & Sample & MongoDB & Neo4j \\
+\midrule
+Vendor          & 6  & \code{vendors} collection & \code{:Vendor} nodes \\
+Outlet          & 7  & \code{outlets} collection & \code{:Outlet:FoodTruck} / \code{:Outlet:FixedStore} nodes \\
+Customer        & 10 & \code{customers} collection & \code{:Customer} nodes \\
+SalesOrder      & 10 & \code{orders} collection & \code{:Order} nodes \\
+Review          & 10 & \code{reviews} collection & \code{REVIEWED} relationships \\
+MenuItem        & 56 & embedded in \code{outlets} & 22 \code{:MenuItem} nodes (dishes ordered) \\
+OrderItem       & 27 & embedded in \code{orders} & \code{CONTAINS} relationships \\
+Friendship      & 9  & array in \code{customers} & \code{FRIENDS_WITH} relationships \\
+FavoriteOutlet  & 12 & array in \code{customers} & \code{FAVORITES} relationships \\
+\bottomrule
+\end{tabular}
+\caption{The sample and where each entity goes in MongoDB and Neo4j.}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Environment}
+
+Both databases run locally in Docker from the official images.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}P{3.6cm}L@{}}
+\toprule
+Component & Version & Used for \\
+\midrule
+MongoDB & \code{mongo:8.0} image & Document database; queried with \code{mongosh}, the MongoDB shell \\
+Neo4j & \code{neo4j:5-community} image & Graph database; queried with Neo4j Browser (\url{http://localhost:7474}) and \code{cypher-shell} \\
+Python & 3 (standard library only) & \code{build_sample.py}: reads \code{data.sql}, writes both load scripts \\
+\bottomrule
+\end{tabularx}
+\caption{Software used.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{5.2cm}L@{}}
+\toprule
+File (folder \code{husky_bites/nosql/}) & Contents \\
+\midrule
+\code{build_sample.py}, \code{sqlparse.py} & Build the sample from \code{data.sql} \\
+\code{mongodb/01_load.js} & Creates the 5 collections and their indexes (generated) \\
+\code{mongodb/02_queries.js} & Queries M1--M6 \\
+\code{neo4j/01_load.cypher} & Creates constraints, nodes and relationships (generated) \\
+\code{neo4j/02_queries.cypher} & Queries N1--N4 \\
+\code{*/02_queries_output.txt} & The text output of each query file \\
+\bottomrule
+\end{tabularx}
+\caption{Files delivered with this milestone.}
+\end{table}
+
+% =====================================================================
+\section{MongoDB Implementation}\label{sec:mongo}
+
+\subsection{From tables to documents}
+
+In MySQL, an order is spread over three tables (\code{SalesOrder}, \code{OrderItem}, \code{Payment})
+and rebuilt with joins; in MongoDB, one order is one document. For each relationship, the design
+decision is whether to \textbf{embed} the related data or \textbf{reference} it by its ID (like a
+foreign key):
+
+\begin{itemize}
+  \item \textbf{Embed} data that belongs to one parent only, is always read with it, and stays small.
+        This matches the weak entities and compositions of the conceptual model.
+  \item \textbf{Reference} data that is shared, read on its own, or grows without limit.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}P{3.6cm}L@{}}
+\toprule
+MySQL & MongoDB & Reason \\
+\midrule
+\code{SalesOrder} & \code{orders} document & One document per order \\
+\code{OrderItem} (weak entity) & \code{items} array, embedded & Exists only inside its order (UML composition); always read with it \\
+\code{Payment} (1:1) & \code{payment} subdocument & 0..1 per order; a missing field means no payment (cancelled order 2106) \\
+\code{Schedule}, \code{Location}, \code{Promotion} & \code{service}, \code{promotion} subdocuments & Snapshot of where and when the order was served and which discount applied \\
+\code{Outlet} + \code{FoodTruck} / \code{FixedStore} & \code{outlets} document with a \code{truck} \emph{or} a \code{store} subdocument & The specialization needs no subclass tables: each document carries only the fields of its type \\
+\code{MenuItem}, \code{MenuItemIngredient}, \code{Ingredient} & \code{menu} array, with \code{ingredients} and \code{allergens} arrays & A menu belongs to one outlet and is read with it (5--9 items) \\
+\code{Cuisine} & \code{cuisine} field & Only the name is needed \\
+\code{Friendship}, \code{FavoriteOutlet} (M:N) & \code{friends}, \code{favorite_outlets} arrays of IDs & Arrays replace the join tables; stored on both friends \\
+\code{Review} & \code{reviews} collection, references & An outlet can collect thousands of reviews; MongoDB documents are limited to 16~MB \\
+\code{Vendor} & \code{vendors} collection, \code{outlet_ids} & Read on its own (vendor dashboard) \\
+\bottomrule
+\end{tabularx}
+\caption{How the relational design maps to MongoDB.}
+\end{table}
+
+\textbf{Trade-off: copies of data.} An order stores \code{outlet_name} and \code{item_name}, and a
+menu item stores its \code{allergens}. These are copies (denormalization), so reading an order needs no
+join. The cost is that a renamed dish must be updated in two places. For order lines this is correct
+anyway: like \code{OrderItem.unit_price} in MySQL, the line records what was sold at the time.
+
+\textbf{Money and dates.} Money is stored as \code{NumberDecimal} (Decimal128), never as a double,
+the same rule as \code{DECIMAL} in MySQL. Dates are \code{ISODate} values, so they can be compared and
+sorted.
+
+\subsection{Documents}
+
+Figure~\ref{fig:docs} shows one outlet and one order. The outlet is a fixed store, so it has a
+\code{store} subdocument and no \code{truck}. The order has a promotion (10\% off), three embedded
+lines, and a payment. Its \code{total_amount} of 19.35 is the line total of 21.50 less the
+discount, as in MySQL.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{minipage}[t]{0.62\linewidth}\centering\vspace{0pt}
+    \IfFileExists{figures/fig03_mongo_outlet_doc.png}{\includegraphics[width=\linewidth]{figures/fig03_mongo_outlet_doc.png}}{\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\textcolor{red}{Screenshot to add: figures/fig03\_mongo\_outlet\_doc.png}}}}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.34\linewidth}\centering\vspace{0pt}
+    \IfFileExists{figures/fig04_mongo_order_doc.png}{\includegraphics[width=\linewidth]{figures/fig04_mongo_order_doc.png}}{\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\textcolor{red}{Screenshot to add: figures/fig04\_mongo\_order\_doc.png}}}}
+  \end{minipage}
+  \caption{Left: outlet 21 with its embedded menu (2 of 9 items shown). Right: order 8471 with its
+  embedded promotion, lines and payment.}
+  \label{fig:docs}
+\end{figure}
+
+\subsection{Loading and indexes}
+
+\code{01_load.js} drops the database, inserts each collection with one \code{insertMany} call, and
+creates indexes on the fields the queries filter and join on. MongoDB indexes \code{_id}
+automatically, like a primary key; the others play the role of the foreign-key indexes in MySQL.
+
+\begin{lstlisting}[language=JavaScript]
+db.orders.createIndex({ outlet_id: 1, status: 1 });  // M2: completed orders per outlet
+db.orders.createIndex({ customer_id: 1 });
+db.orders.createIndex({ "items.item_id": 1 });       // M4: index on an embedded array field
+db.reviews.createIndex({ outlet_id: 1 });            // M3, M4
+db.outlets.createIndex({ vendor_id: 1 });
+\end{lstlisting}
+
+\screenshot[0.55\linewidth]{fig01_mongo_load.png}{Running \code{01_load.js}: document count per collection.}
+\screenshot[0.8\linewidth]{fig02_mongo_indexes.png}{The indexes of each collection.}
+\FloatBarrier
+
+\subsection{Queries}
+
+\code{02_queries.js} runs six queries. Five use the \textbf{aggregation pipeline}: a list of stages,
+each passing its output to the next, like the clauses of a SQL query.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+MongoDB stage & SQL equivalent \\
+\midrule
+\texttt{\$match} & \code{WHERE} (or \code{HAVING} after a group) \\
+\texttt{\$group} & \texttt{GROUP BY} with \code{SUM}, \code{AVG}, \code{COUNT} \\
+\texttt{\$lookup} & \texttt{LEFT JOIN} to another collection \\
+\texttt{\$unwind} & one output row per array element (turns an embedded array into rows) \\
+\texttt{\$project} & the \code{SELECT} list \\
+\texttt{\$sort} & \texttt{ORDER BY} \\
+\texttt{\$facet} & several \texttt{GROUP BY} queries over the same rows, in one query \\
+\bottomrule
+\end{tabular}
+\caption{Aggregation stages used in the queries.}
+\end{table}
+
+% ---- M1
+\subsubsection*{M1. Customer: dishes that are safe for an allergy}
+
+\textbf{Question.} Which vegetarian dishes (no drinks) can a customer with a dairy allergy order,
+cheapest first? This is the allergy filter from Milestone~4 (Q17) and the customer page.
+
+\begin{lstlisting}[language=JavaScript]
+const avoid = "dairy";
+db.outlets.aggregate([
+  { $match: { active_status: "active" } },
+  { $unwind: "$menu" },
+  { $match: { "menu.is_vegetarian": true,
+              "menu.is_available": true,
+              "menu.category": { $ne: "drink" },
+              "menu.allergens": { $nin: [avoid] } } },
+  { $project: { _id: 0, outlet: "$name", cuisine: "$cuisine",
+                item: "$menu.item_name", price: "$menu.price",
+                allergens: "$menu.allergens" } },
+  { $sort: { price: 1, item: 1 } }
+]);
+\end{lstlisting}
+
+\screenshot[0.7\linewidth]{fig05_mongo_m1.png}{Result of M1.}
+
+\textbf{Result.} 18 dishes from 5 outlets. In MySQL this needs a \texttt{NOT EXISTS} subquery over the
+recipe tables (\code{MenuItemIngredient} joined to \code{Ingredient}). Here the menu and its allergens are already in the
+outlet document, so \texttt{\$unwind} and one \texttt{\$nin} test are enough. Midnight Spoon Cafe~1
+(desserts) and Green Cart Cafe~2 (Italian) have no dish in the list: every vegetarian dish they sell
+contains dairy.
+
+% ---- M2
+\subsubsection*{M2. Vendor: revenue per vendor}
+
+\textbf{Question.} How many completed orders and how much revenue does each vendor have, and from
+which outlets? (MySQL: \code{sp_vendor_report}, \code{v_vendor_performance}.)
+
+\begin{lstlisting}[language=JavaScript]
+db.orders.aggregate([
+  { $match: { status: "completed" } },
+  { $group: { _id: "$outlet_id", outlet: { $first: "$outlet_name" },
+              orders: { $sum: 1 }, revenue: { $sum: "$total_amount" } } },
+  { $lookup: { from: "outlets", localField: "_id",
+               foreignField: "_id", as: "o" } },
+  { $unwind: "$o" },
+  { $group: { _id: "$o.vendor_id", orders: { $sum: "$orders" },
+              revenue: { $sum: "$revenue" }, outlets: { $push: "$outlet" } } },
+  { $lookup: { from: "vendors", localField: "_id",
+               foreignField: "_id", as: "v" } },
+  { $project: { _id: 0, vendor_id: "$_id", vendor: { $first: "$v.business_name" },
+                orders: "$orders", revenue: "$revenue", outlets: "$outlets" } },
+  { $sort: { revenue: -1 } }
+]);
+\end{lstlisting}
+
+\screenshot[0.75\linewidth]{fig06_mongo_m2.png}{Result of M2.}
+
+\textbf{Result.} Campus Table LLC earns the most in the sample (66.58 from 3 orders). The first
+stage filters out the two cancelled orders, 1753 and 21170. Big Shack LLC shows only Big Shack
+Truck~2, because the query starts from orders and Truck~1 has none (N4 in Neo4j starts from the vendor
+and shows both). The order total is read directly from the
+order document; in MySQL it is a derived attribute kept in step with the order lines.
+
+% ---- M3
+\subsubsection*{M3. Vendor: ratings and the worst review}
+
+\textbf{Question.} How is each outlet rated, and what did its worst review say? Lowest-rated first, so
+problems are at the top.
+
+\begin{lstlisting}[language=JavaScript]
+db.reviews.aggregate([
+  { $sort: { rating: 1, review_date: -1 } },
+  { $group: { _id: "$outlet_id", avg_rating: { $avg: "$rating" },
+              reviews: { $sum: 1 },
+              worst_rating: { $first: "$rating" },
+              worst_comment: { $first: "$comment" } } },
+  { $lookup: { from: "outlets", localField: "_id",
+               foreignField: "_id", as: "o" } },
+  { $project: { _id: 0, outlet: { $first: "$o.name" },
+                avg_rating: { $round: ["$avg_rating", 2] },
+                reviews: "$reviews",
+                stored_avg_all_reviews: { $first: "$o.avg_rating" },
+                worst_rating: "$worst_rating", worst_comment: "$worst_comment" } },
+  { $sort: { avg_rating: 1, outlet: 1 } }
+]);
+\end{lstlisting}
+
+\screenshot[\linewidth]{fig07_mongo_m3.png}{Result of M3.}
+
+\textbf{Result.} Sorting before grouping lets \texttt{\$first} pick the lowest-rated review of each
+outlet, which in SQL needs a window function or a subquery. Two averages are shown:
+\code{avg_rating} uses only the 10 sample reviews, while \code{stored_avg_all_reviews} is the value
+copied from MySQL, computed over all 6,100 reviews. They differ because the sample is small; Red Bowl
+Truck has one 5-star review here but averages 4.01 overall.
+
+% ---- M4
+\subsubsection*{M4. Vendor: which menu items to remove or improve}
+
+\textbf{Question.} For one outlet (chosen from a drop-down in the vendor dashboard), how many units
+of each menu item sold, what do reviews say about it, and what should the vendor do? The rule,
+checked in this order:
+
+\begin{itemize}
+  \item item already unavailable $\rightarrow$ \emph{already off the menu};
+  \item no completed sales $\rightarrow$ \emph{consider removing};
+  \item reviews that mention the item average below 3 stars $\rightarrow$ \emph{check quality};
+  \item otherwise $\rightarrow$ \emph{keep}.
+\end{itemize}
+
+\begin{lstlisting}[language=JavaScript]
+const outletId = 21;
+db.outlets.aggregate([
+  { $match: { _id: outletId } },
+  { $unwind: "$menu" },
+  { $lookup: { from: "orders", let: { item: "$menu.item_id" },
+      pipeline: [
+        { $match: { status: "completed" } },
+        { $unwind: "$items" },
+        { $match: { $expr: { $eq: ["$items.item_id", "$$item"] } } },
+        { $group: { _id: null, units: { $sum: "$items.quantity" },
+                    revenue: { $sum: "$items.line_total" } } } ],
+      as: "sales" } },
+  { $lookup: { from: "reviews", let: { outlet: "$_id", name: "$menu.item_name" },
+      pipeline: [
+        { $match: { $expr: { $and: [
+            { $eq: ["$outlet_id", "$$outlet"] },
+            { $regexMatch: { input: { $ifNull: ["$comment", ""] },
+                             regex: "$$name", options: "i" } } ] } } },
+        { $group: { _id: null, mentions: { $sum: 1 },
+                    avg_rating: { $avg: "$rating" } } } ],
+      as: "fb" } },
+  { $project: { _id: 0, item: "$menu.item_name", on_menu: "$menu.is_available",
+                price: "$menu.price",
+      units_sold: { $ifNull: [{ $first: "$sales.units" }, 0] },
+      revenue: { $ifNull: [{ $first: "$sales.revenue" }, NumberDecimal("0.00")] },
+      review_mentions: { $ifNull: [{ $first: "$fb.mentions" }, 0] },
+      review_avg: { $ifNull: [{ $first: "$fb.avg_rating" }, null] } } },
+  { $addFields: { suggestion: { $switch: { branches: [
+      { case: { $eq: ["$on_menu", false] }, then: "already off the menu" },
+      { case: { $eq: ["$units_sold", 0] }, then: "no sales: consider removing" },
+      { case: { $lt: [{ $ifNull: ["$review_avg", 5] }, 3] },
+        then: "poor feedback: check quality" } ],
+      default: "keep" } } } },
+  { $sort: { units_sold: 1, item: 1 } }
+]);
+\end{lstlisting}
+
+\screenshot[0.95\linewidth]{fig08_mongo_m4.png}{Result of M4 for Campus Table Cafe (outlet 21).}
+
+\textbf{Result.} Every case of the rule appears:
+\begin{itemize}
+  \item \textbf{Already off the menu:} Beef Lo Mein and Iced Tea are already unavailable in MySQL, so
+        the query does not ask the vendor to remove them again. Beef Lo Mein appears only in customer
+        195's cancelled order 21170, which is correctly not counted as a sale.
+  \item \textbf{Consider removing:} General Tso Chicken and Kung Pao Tofu are on the menu but sold
+        nothing in the sample.
+  \item \textbf{Check quality:} Bubble Tea is the best seller (4 units) but its review gives 1 star
+        (``cold, waited over 20 minutes''); Pork Dumplings get 2 stars (``soggy'').
+  \item \textbf{Keep:} the other three dishes.
+\end{itemize}
+
+This is a new feature planned for the vendor dashboard, which so far shows only the top 5 items.
+\texttt{\$lookup} with a \code{pipeline} works like a correlated subquery: it runs once per menu item.
+
+\textbf{Limitation.} In the database a review belongs to an \emph{outlet}, not to a dish. The query
+links a review to a dish when the comment contains the dish name (\texttt{\$regexMatch}). That works
+for this generated data, where every comment names the dish, but real comments can misspell a name,
+and reviews without a comment cannot be linked. A \code{review.item_id} field would make the link exact.
+
+% ---- M5
+\subsubsection*{M5. Vendor: retire a menu item (update)}
+
+\textbf{Question.} After M4, the vendor takes General Tso Chicken off the menu. As in MySQL this is a
+\textbf{soft delete} (\texttt{is\_available = false}), because old orders may still refer to the item.
+
+\begin{lstlisting}[language=JavaScript]
+db.outlets.updateOne(
+  { _id: 21, "menu.item_name": "General Tso Chicken" },
+  { $set: { "menu.$.is_available": false } });
+\end{lstlisting}
+
+\screenshot[0.55\linewidth]{fig09_mongo_m5.png}{M5: one document matched and modified; the item is now unavailable.}
+
+\textbf{Result.} The positional operator \texttt{\$} updates
+only the array element that matched the filter, so the other eight menu items are unchanged (Beef Lo
+Mein and Iced Tea were unavailable before the update). The script then sets the value back, so it can
+be run again with the same results.
+
+% ---- M6
+\subsubsection*{M6. Vendor: which locations and times bring sales}
+
+\textbf{Question.} Where and when do completed orders and revenue come from: by campus location, and
+by weekday and meal period? This is the proposal's question ``which locations, times and menu items
+bring sales'' (MySQL: Q4 and Q7). The meal periods use the same hours as Q4.
+
+\begin{lstlisting}[language=JavaScript]
+db.orders.aggregate([
+  { $match: { status: "completed" } },
+  { $addFields: { period: { $switch: { branches: [
+      { case: { $lt: [{ $hour: "$order_datetime" }, 11] }, then: "breakfast (before 11)" },
+      { case: { $lt: [{ $hour: "$order_datetime" }, 15] }, then: "lunch (11-15)" },
+      { case: { $lt: [{ $hour: "$order_datetime" }, 17] }, then: "afternoon (15-17)" } ],
+      default: "dinner (17+)" } } } },
+  { $facet: {
+      by_location: [
+        { $group: { _id: "$service.location", orders: { $sum: 1 },
+                    revenue: { $sum: "$total_amount" },
+                    outlets: { $addToSet: "$outlet_name" } } },
+        { $sort: { revenue: -1 } } ],
+      by_time: [
+        { $group: { _id: { day: "$service.day_of_week", period: "$period" },
+                    orders: { $sum: 1 }, revenue: { $sum: "$total_amount" } } },
+        { $sort: { revenue: -1 } } ] } }
+]);
+\end{lstlisting}
+
+\screenshot[0.55\linewidth]{fig09b_mongo_m6.png}{Result of M6: revenue by location (M6a) and by weekday and meal period (M6b).}
+
+\textbf{Result.} Dining Commons Front, where Campus Table Cafe stands, brings the most revenue (3 orders,
+66.58). Lunch (11:00--15:00) brings 4 of the 8 completed orders and 87.35 of revenue, more than any
+other period, although the single largest order came on a Tuesday afternoon. In MySQL, Q4 needs joins from
+\code{SalesOrder} to \code{Schedule} and \code{Location}. Here each order already carries where and when
+it was served (\texttt{service.location}, \texttt{service.day\_of\_week}), so no join is needed.
+\texttt{\$hour} reads the hour of the order time, and \texttt{\$facet} runs both groupings over the
+same orders in one query. With 8 completed orders the sample only shows how the query works; on the
+full data the same pipeline ranks all 25 locations.
+\FloatBarrier
+
+% =====================================================================
+\section{Neo4j Implementation}\label{sec:neo}
+
+\subsection{From tables to a graph}
+
+In Neo4j, data is stored as \textbf{nodes} (with labels such as \code{:Customer}) and
+\textbf{relationships} between them (such as \code{FRIENDS_WITH}). A relationship is stored as a
+direct link, so following it does not need a join; queries describe a \emph{pattern} to find, for
+example \code{(customer)-[:FRIENDS_WITH]-(friend)-[:FAVORITES]->(outlet)}.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}P{5.6cm}L@{}}
+\toprule
+MySQL & Neo4j & Note \\
+\midrule
+\code{Vendor}, \code{Customer}, \code{Cuisine} & \code{:Vendor}, \code{:Customer}, \code{:Cuisine} nodes & \\
+\code{Outlet} + \code{FoodTruck} / \code{FixedStore} & \code{:Outlet:FoodTruck} or \code{:Outlet:FixedStore} & A node can have two labels: the superclass and its subclass \\
+\code{SalesOrder}, \code{MenuItem} & \code{:Order}, \code{:MenuItem} nodes & Only the 22 dishes that were ordered \\
+\code{Outlet.vendor_id} & \code{(Vendor)-[:OWNS]->(Outlet)} & A foreign key becomes a relationship \\
+\code{Outlet.cuisine_id} & \code{(Outlet)-[:SERVES_CUISINE]->(Cuisine)} & \\
+\code{MenuItem.outlet_id} & \code{(Outlet)-[:SELLS]->(MenuItem)} & \\
+\code{Friendship} (unary M:N) & \texttt{(Customer)-[:FRIENDS\_WITH \{since\}]->(Customer)} & Stored once; queries ignore its direction \\
+\code{FavoriteOutlet} (M:N) & \texttt{(Customer)-[:FAVORITES \{added\_date\}]->(Outlet)} & A join table becomes a relationship with properties \\
+\code{Review} & \texttt{(Customer)-[:REVIEWED \{rating, comment\}]->(Outlet)} & \\
+\code{SalesOrder} keys & \code{(Customer)-[:PLACED]->(Order)-[:AT]->(Outlet)} & \\
+\code{OrderItem} (weak entity) & \texttt{(Order)-[:CONTAINS \{quantity, unit\_price\_cents\}]->(MenuItem)} & Line attributes move onto the relationship \\
+\bottomrule
+\end{tabularx}
+\caption{How the relational design maps to the graph.}
+\end{table}
+
+\textbf{Keys and money.} Each label has a uniqueness constraint on its ID (\texttt{CREATE CONSTRAINT ... REQUIRE c.customer\_id IS UNIQUE}), the graph's version of a primary key. Neo4j has no exact
+decimal type, so money is stored as whole cents (\texttt{total\_cents = 978}) and divided by 100 only for
+display, to avoid floating-point rounding.
+
+\screenshot{fig10_neo4j_schema.png}{The graph model (\texttt{CALL db.schema.visualization()}). Outlet,
+FoodTruck and FixedStore appear as three circles because each outlet carries two labels, so its
+relationships are drawn for each label.}
+
+\screenshot{fig11_neo4j_social.png}{The social part of the graph: customers (pink), their friendships,
+and the outlets they favorite (yellow), around Jack Joshi (customer 195).}
+\subsection{Loading}
+
+\code{01_load.cypher} deletes all nodes, creates the constraints, then the 61 nodes with \code{CREATE},
+and finally the 114 relationships. Each relationship is created by matching its two end nodes by ID:
+
+\begin{lstlisting}[language=Cypher]
+MATCH (a:Customer {customer_id: 38}), (b:Customer {customer_id: 195})
+CREATE (a)-[:FRIENDS_WITH {since: date("2026-05-28")}]->(b);
+\end{lstlisting}
+
+\subsection{Queries}
+
+% ---- N1
+\subsubsection*{N1. Customer: outlets my friends like that I have not tried}
+
+\textbf{Question.} Which outlets do customer 195's friends favorite that customer 195 has never ordered
+from? This is Q21 from Milestone~4 and the ``Recommended by your friends'' panel of the application.
+
+\begin{lstlisting}[language=Cypher]
+MATCH (me:Customer {customer_id: 195})-[:FRIENDS_WITH]-(f:Customer)-[:FAVORITES]->(o:Outlet)
+WHERE o.active_status = 'active'
+  AND NOT EXISTS { (me)-[:PLACED]->(:Order)-[:AT]->(o) }
+MATCH (o)-[:SERVES_CUISINE]->(c:Cuisine)
+RETURN o.name AS outlet, c.name AS cuisine,
+       count(DISTINCT f) AS friends_who_favorite,
+       collect(DISTINCT f.name) AS friends
+ORDER BY friends_who_favorite DESC, outlet;
+\end{lstlisting}
+
+\screenshot{fig12_neo4j_n1.png}{Result of N1.}
+
+\textbf{Result.} Two outlets, Red Bowl Truck and Street Oven Cafe~2, both favorited by Chloe Sato.
+Campus Table Cafe is favorited by three friends but is excluded because customer 195 has ordered there,
+and Green Cart Cafe~2 is excluded by 195's cancelled and refunded order 1753: like Q21, the query
+counts any order, not only completed ones. The MySQL version (Q21) needs a
+\code{UNION} to read the friendship in both directions, four joins and a \texttt{NOT EXISTS} subquery.
+In Cypher, a relationship written without an arrow, \code{-[:FRIENDS_WITH]-}, matches both
+directions, and the whole question is one pattern. Both outlets are also in Q21's result on the full
+MySQL data, which has five more outside the sample.
+
+% ---- N2
+\subsubsection*{N2. Customer: people you may know}
+
+\textbf{Question.} Who is two friendship steps from customer 195 but not yet a friend, and through whom?
+
+\begin{lstlisting}[language=Cypher]
+MATCH (me:Customer {customer_id: 195})-[:FRIENDS_WITH]-(mutual:Customer)
+      -[:FRIENDS_WITH]-(fof:Customer)
+WHERE fof <> me AND NOT (me)-[:FRIENDS_WITH]-(fof)
+RETURN fof.name AS suggested_friend, fof.department AS department,
+       collect(mutual.name) AS mutual_friends,
+       fof.department = me.department AS same_department
+ORDER BY suggested_friend;
+\end{lstlisting}
+
+\screenshot{fig13_neo4j_n2.png}{Result of N2.}
+
+\textbf{Result.} Two suggestions, each with the mutual friend who links them: Clara Lewis through Liam
+Davis, and Nora Rossi through Isabella Wilson. Clara Lewis studies Arts and Design, like customer 195,
+which matches the generator's built-in pattern (about 70\% of friendships are within a department). In SQL, every extra step is another self-join of
+\code{Friendship}, in both directions; in Cypher it is one more \code{-[:FRIENDS_WITH]-} in the pattern.
+
+% ---- N3
+\subsubsection*{N3. Customer: dishes my friends ordered that I have not}
+
+\textbf{Question.} Which dishes did customer 195's friends buy (completed orders only) that customer
+195 has never ordered?
+
+\begin{lstlisting}[language=Cypher]
+MATCH (me:Customer {customer_id: 195})-[:FRIENDS_WITH]-(f:Customer)
+      -[:PLACED]->(ord:Order {status: 'completed'})-[c:CONTAINS]->(m:MenuItem)
+      <-[:SELLS]-(o:Outlet)
+WHERE NOT EXISTS { (me)-[:PLACED]->(:Order)-[:CONTAINS]->(m) }
+RETURN m.item_name AS dish, o.name AS outlet,
+       m.price_cents / 100.0 AS price,
+       sum(c.quantity) AS units_friends_bought,
+       collect(DISTINCT f.name) AS friends
+ORDER BY units_friends_bought DESC, dish
+LIMIT 8;
+\end{lstlisting}
+
+\screenshot{fig14_neo4j_n3.png}{Result of N3.}
+
+\textbf{Result.} One pattern walks from the customer to a friend, their orders, the dishes in those
+orders and the outlets that sell them: five nodes and four relationship types. In the sample each
+friend bought each dish once, so the list is ordered by name; most suggestions come from Maya Wright's
+order at Green Cart Cafe~2. This extends N1 from
+\emph{where} to eat to \emph{what} to order, a feature the application does not have yet.
+
+% ---- N4
+\subsubsection*{N4. Vendor: orders, revenue and rating per vendor}
+
+\textbf{Question.} For each vendor: its outlets, completed orders, revenue and average rating.
+
+\begin{lstlisting}[language=Cypher]
+MATCH (v:Vendor)-[:OWNS]->(o:Outlet)
+OPTIONAL MATCH (o)<-[:AT]-(ord:Order {status: 'completed'})
+WITH v, o, count(ord) AS orders, sum(ord.total_cents) AS cents
+OPTIONAL MATCH (o)<-[r:REVIEWED]-(:Customer)
+WITH v, o, orders, cents, avg(r.rating) AS rating, count(r) AS reviews
+RETURN v.business_name AS vendor, collect(o.name) AS outlets,
+       sum(orders) AS completed_orders, sum(cents) / 100.0 AS revenue,
+       CASE WHEN sum(reviews) = 0 THEN null       // no reviews: no average
+            ELSE round(sum(rating * reviews) / sum(reviews), 2) END AS avg_rating,
+       sum(reviews) AS reviews
+ORDER BY revenue DESC;
+\end{lstlisting}
+
+\screenshot{fig15_neo4j_n4.png}{Result of N4.}
+
+\textbf{Result.} The revenue per vendor matches MongoDB's M2 to the cent (66.58, 35.75, 35.25, 19.35,
+15.75, 13.00), and the ratings match M3, which confirms that both databases hold the same data.
+\texttt{OPTIONAL MATCH} works like a \texttt{LEFT JOIN}: Big Shack Truck~1 has no orders and no
+reviews but still appears. Big Shack LLC has no reviews at all, so its rating is null; without the
+\texttt{CASE} the query stopped with a division by zero (Section~\ref{sec:challenges}). The orders are added up (\code{WITH}) \emph{before} the reviews are matched. Otherwise each
+order would be repeated once per review and the revenue multiplied, the same ``fan-out'' problem a SQL
+query has when it joins two one-to-many tables.
+\FloatBarrier
+
+% =====================================================================
+\section{Comparison: MySQL, MongoDB and Neo4j}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}LLL@{}}
+\toprule
+& MySQL & MongoDB & Neo4j \\
+\midrule
+Unit of storage & Row in one of 22 tables & Document (order with lines and payment) & Node and relationship \\
+Relationships & Foreign keys and joins & Embedding or ID references with \texttt{\$lookup} & Stored links, followed directly \\
+Schema & Fixed, checked by the database & Flexible; a truck and a store differ in fields & Flexible; labels and constraints on keys \\
+Integrity & FKs, CHECKs, transactions & Kept by the application & Uniqueness constraints only \\
+Money & \code{DECIMAL} & \code{Decimal128} & Integer cents \\
+Best question in this project & Exact totals and business rules (profit, validation) & One order or menu in a single read; menu analysis (M1, M4) & Friend recommendations and paths (N1--N3) \\
+\bottomrule
+\end{tabularx}
+\caption{The three implementations compared.}
+\end{table}
+
+The friend recommendation needs a
+\code{UNION}, four joins and a subquery in MySQL but is one pattern in Neo4j (N1). The allergy filter
+needs a \texttt{NOT EXISTS} subquery joining two tables in MySQL (Q17) but only an array test in
+MongoDB, because the allergens were copied into the menu (M1). In exchange, MongoDB and Neo4j check less: they would accept an order
+for an outlet that does not exist, which MySQL's foreign keys prevent. MySQL therefore remains the
+\emph{source of truth}, and the NoSQL databases are built from it.
+
+% =====================================================================
+\section{Challenges and Lessons}\label{sec:challenges}
+
+{\small
+\begin{xltabular}{\linewidth}{@{}P{3.6cm}LL@{}}
+\toprule
+Issue & Cause and solution & Lesson \\
+\midrule
+\endhead
+\bottomrule
+\caption{Problems met and risks designed around during this milestone.}
+\endlastfoot
+\multicolumn{3}{@{}l}{\emph{Problems met}} \\*
+All outlets first loaded with \texttt{avg\_rating: null} & \code{data.sql} sets the rating with an \code{UPDATE} at the end, and the parser read only \code{INSERT}s. The script now computes \texttt{ROUND(AVG(rating), 2)} the same way. & A derived attribute lives outside the rows it comes from; an export must recompute it \\
+Money printed inside a \texttt{\$numberDecimal} wrapper & Printing Decimal128 values as JSON shows the type. Results are printed through a table function that keeps the exact value. & Change how money is displayed, never how it is stored \\
+After the data was extended to 10 December, 11 of 40 vendors lost money (one at $-64\%$), though all 24 validation checks passed & The generator's 45--110\% supply-cost rule was approximate. Purchase shares are now normalized, small budgets use fewer purchases, and unused suppliers take over an existing purchase. All vendors are now at 50--105\%. & A documented data pattern needs its own check \\
+\texttt{SyntaxError} in a correct \code{02_queries.js} & The container read a stale copy of the file through Docker's shared folder. Scripts are now copied in with \code{docker cp}. & Check that a tool reads the same file you are looking at \\
+N4 stopped with \texttt{/ by zero} on the new sample & Big Shack LLC has no reviews, so the average divided by 0. Guarded with \texttt{CASE WHEN}. & Test queries on edge cases such as ``no reviews'' \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Risks designed around}} \\*
+Sample rows that do not link up & Random rows would give orders for outlets outside the sample. The sample is built from one customer outwards, and the script checks every reference. & MongoDB and Neo4j do not check references here, so the export must \\
+Money in Neo4j & No exact decimal type; doubles round (0.1 + 0.2 $\neq$ 0.3). Stored as integer cents. & Keep the ``never a float for money'' rule in every database \\
+Fan-out in N4 & Matching orders and reviews in one pattern would repeat each order once per review and multiply revenue. Orders are aggregated with \code{WITH} before reviews are matched. & Fan-out happens in graphs as in SQL joins \\
+Reviews are not linked to dishes & M4 matches the dish name in the comment text, an approximation. & A design limit found by a new question; \code{review.item_id} would fix it \\
+\end{xltabular}}
+
+\FloatBarrier
+% =====================================================================
+\section{Conclusion}
+
+Husky Bites is now implemented in MongoDB (5 collections, 43 documents) and Neo4j (61 nodes, 114
+relationships), both generated by one script from the MySQL data, which now runs to 10 December 2026.
+Ten queries were written and tested: six in MongoDB, including an update, and four in Neo4j. Where they overlap, their results agree with
+each other and with MySQL.
+
+The comparison shows why the project uses all three: MySQL for the rules and exact accounting,
+MongoDB for reading whole orders and menus, and Neo4j for the social features. Query M4 also gives the
+vendor dashboard a new feature, an item-by-item menu analysis, and shows that linking reviews to
+dishes would make it exact.
+
+% ---------------------------------------------------------------------
+\section*{Appendix: How to Run}
+
+Requirements: Docker Desktop, and Python~3 to regenerate the load scripts (optional; they are
+included). From \code{husky_bites/nosql}:
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\scriptsize]
+python3 build_sample.py          # optional: rebuild 01_load.js and 01_load.cypher
+# MongoDB
+docker run -d --name husky-mongo -p 127.0.0.1:27017:27017 mongo:8.0
+docker cp mongodb/01_load.js    husky-mongo:/tmp/
+docker cp mongodb/02_queries.js husky-mongo:/tmp/
+docker exec husky-mongo mongosh --quiet --file /tmp/01_load.js
+docker exec husky-mongo mongosh --quiet --file /tmp/02_queries.js
+# Neo4j (then open http://localhost:7474, user neo4j, password huskybites)
+docker run -d --name husky-neo4j -p 127.0.0.1:7474:7474 -p 127.0.0.1:7687:7687 \
+  -e NEO4J_AUTH=neo4j/huskybites neo4j:5-community
+docker cp neo4j/01_load.cypher    husky-neo4j:/tmp/
+docker cp neo4j/02_queries.cypher husky-neo4j:/tmp/
+docker exec husky-neo4j cypher-shell -u neo4j -p huskybites -f /tmp/01_load.cypher
+docker exec husky-neo4j cypher-shell -u neo4j -p huskybites -f /tmp/02_queries.cypher
+# Remove both when finished
+docker rm -f husky-mongo husky-neo4j
+\end{lstlisting}
+
+The scripts also run unchanged in an online playground: paste \code{01_load.js} and then
+\code{02_queries.js} into the shell of a free MongoDB Atlas cluster, or the two \code{.cypher} files
+into a free Neo4j AuraDB instance.
+
+\end{document}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Husky Bites{% endblock %}</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/static/img/logo.svg" alt="" width="38" height="38">Husky Bites</a>
+    <nav>
+      <a href="/customer" class="{{ 'active' if request.path == '/customer' else '' }}">Find Food</a>
+      <a href="/vendor" class="{{ 'active' if request.path == '/vendor' else '' }}">Vendor Dashboard</a>
+    </nav>
+  </header>
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    Data period: {{ data_start }} to {{ data_end }} &middot; all data read live from the <code>husky_bites</code> MySQL database.
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

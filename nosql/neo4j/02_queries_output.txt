@@ -1,0 +1,20 @@
+outlet, cuisine, friends_who_favorite, friends
+"Red Bowl Truck", "Vegan", 1, ["Chloe Sato"]
+"Street Oven Cafe 2", "Indian", 1, ["Chloe Sato"]
+suggested_friend, department, mutual_friends, same_department
+"Clara Lewis", "Arts and Design", ["Liam Davis"], TRUE
+"Nora Rossi", "Business", ["Isabella Wilson"], FALSE
+dish, outlet, price, units_friends_bought, friends
+"Chicken Pesto Panini", "Green Cart Cafe 2", 10.75, 1, ["Maya Wright"]
+"General Tso Chicken", "Big Shack Truck 2", 10.0, 1, ["Chloe Sato"]
+"Pepperoni Pizza Slice", "Green Cart Cafe 2", 5.5, 1, ["Maya Wright"]
+"Spaghetti Meatballs", "Green Cart Cafe 2", 12.75, 1, ["Maya Wright"]
+"Spring Rolls", "Big Shack Truck 2", 5.75, 1, ["Chloe Sato"]
+"Tiramisu", "Green Cart Cafe 2", 6.25, 1, ["Maya Wright"]
+vendor, outlets, completed_orders, revenue, avg_rating, reviews
+"Campus Table LLC", ["Campus Table Cafe"], 3, 66.58, 2.0, 3
+"Midnight Spoon LLC", ["Midnight Spoon Cafe 1"], 1, 35.75, 3.5, 2
+"Green Cart LLC", ["Green Cart Cafe 2"], 1, 35.25, 4.5, 2
+"Street Oven LLC", ["Street Oven Cafe 2"], 1, 19.35, 4.5, 2
+"Big Shack LLC", ["Big Shack Truck 2", "Big Shack Truck 1"], 1, 15.75, NULL, 0
+"Red Bowl LLC", ["Red Bowl Truck"], 1, 13.0, 5.0, 1
