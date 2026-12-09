@@ -19,7 +19,7 @@ A database for campus food trucks and fixed food stores. Customers can find the 
 | 3 | `views.sql` | Creates 5 views (outlet summary, order details, vendor performance, menu item profile, customer activity) |
 | 4 | `procedures.sql` | Creates 6 stored procedures (place, complete and cancel orders; refresh ratings; outlet search; vendor report) |
 | 5 | `validation.sql` | Runs 24 business-rule checks; every result should be 0 |
-| 6 | `queries.sql` | 26 analytical queries (Q0–Q25) |
+| 6 | `queries.sql` | 27 analytical queries (Q0–Q26) |
 | 7 | `procedures_demo.sql` | Optional: demonstrates and tests every procedure, then restores the data |
 
 Load `schema.sql` and `data.sql` with the command-line client (Workbench's *Run SQL Script* tool fails on macOS with "expected str instance, bytes found"):

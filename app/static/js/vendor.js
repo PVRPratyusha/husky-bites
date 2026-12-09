@@ -4,6 +4,64 @@
 
 let chart, cuisineChart;
 
+// Review comments are free text: escape them before inserting as HTML.
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, ch => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function pct(n) {
+  return (n > 0 ? '+' : '') + n + '%';
+}
+
+// Sales alerts (Q26): outlets whose last 28 days fell at least 15 points
+// more than the campus, with their least-sold dishes and 1-2 star reviews.
+function renderAlerts(a) {
+  const campus = a.campus_change_pct;
+  document.getElementById('alertsHint').textContent =
+    `Completed orders in the 28 days up to ${a.as_of} compared with the 28 days before` +
+    (campus != null ? `. Campus-wide change: ${pct(campus)}.` : '.') +
+    ' An outlet is flagged when it falls at least 15 points more than the campus.';
+
+  const list = document.getElementById('alertsList');
+  if (a.not_enough_history) {
+    list.innerHTML = `<p class="muted">Alerts need 56 days of data before the "To" date; choose ${a.earliest_as_of} or later.</p>`;
+    return;
+  }
+  if (!a.outlets.length) {
+    list.innerHTML = '<p class="ok">No outlet of this vendor is falling behind the campus trend.</p>';
+    return;
+  }
+  list.innerHTML = a.outlets.map(o => {
+    const items = o.least_sold.map(i => `
+      <tr><td>${esc(i.item_name)}</td><td>$${money(i.price)}</td>
+          <td>${i.recent_units}</td><td>${i.prior_units}</td></tr>`).join('');
+    const reviews = o.negative_reviews.length
+      ? o.negative_reviews.map(rv => `
+          <div class="meta">${'★'.repeat(rv.rating)}${'☆'.repeat(5 - rv.rating)}
+            ${rv.review_date}: ${rv.comment ? esc(rv.comment) : '(no comment)'}</div>`).join('')
+      : '<p class="muted">No 1&ndash;2 star reviews in the last 28 days.</p>';
+    return `
+      <div class="alert-item">
+        <strong>${esc(o.outlet)}</strong>
+        <span class="alert-drop">orders ${o.prior_orders} &rarr; ${o.recent_orders} (${pct(o.outlet_change_pct)})</span>
+        <div class="layout alert-detail">
+          <div>
+            <h3>Least-sold dishes</h3>
+            <table class="data-table">
+              <thead><tr><th>Item</th><th>Price</th><th>Last 28 days</th><th>28 days before</th></tr></thead>
+              <tbody>${items}</tbody>
+            </table>
+          </div>
+          <div>
+            <h3>Negative feedback</h3>
+            ${reviews}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 function money(n) {
   return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
@@ -32,6 +90,8 @@ async function runReport() {
   document.getElementById('detailPanel').classList.remove('hidden');
   document.getElementById('demandPanel').classList.remove('hidden');
   document.getElementById('marginPanel').classList.remove('hidden');
+  document.getElementById('alertsPanel').classList.remove('hidden');
+  renderAlerts(data.alerts);
 
   const s = data.summary;
   document.getElementById('summaryTitle').textContent =

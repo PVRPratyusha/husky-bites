@@ -2,8 +2,8 @@
 -- Husky Bites - queries.sql: SQL queries (MySQL 8.0)
 -- Run order: 6 (after schema.sql, data.sql, views.sql, procedures.sql)
 -- Q16 needs the view v_order_details from views.sql.
--- 26 queries, each answering a business question from the proposal.
--- Q0-Q16 use the Milestone 3 tables; Q17-Q25 use the model extension.
+-- 27 queries, each answering a business question from the proposal.
+-- Q0-Q16 use the Milestone 3 tables; Q17-Q26 use the model extension.
 -- Revenue counts completed orders only.
 -- =====================================================================
 
@@ -571,3 +571,76 @@ JOIN Purchase     p  ON p.purchase_id    = pi.purchase_id
 GROUP BY i.ingredient_id, i.name, i.category, i.allergen, i.unit
 ORDER BY spend DESC
 LIMIT 15;
+
+
+-- ---------------------------------------------------------------------
+-- Q26. Sales alert: which outlets are losing sales faster than the
+--      campus, and for one of them, which dishes sell least and what do
+--      unhappy customers say?  Completed orders in the last 28 days up to
+--      @as_of are compared with the 28 days before.  Comparing with the
+--      campus-wide change keeps a dip that hits everyone (Thanksgiving
+--      break) from flagging every outlet.  Flag: at least 10 orders in the
+--      earlier window and a change at least 15 points worse than campus.
+--      @as_of must be 2026-10-26 or later, so both windows hold data.
+--      The vendor dashboard shows the same three results as "Sales alerts".
+-- ---------------------------------------------------------------------
+SET @as_of = '2026-12-10';
+
+-- Q26a. Outlets falling behind the campus trend
+WITH outlet_orders AS (
+    SELECT s.outlet_id,
+           SUM(s.service_date >  @as_of - INTERVAL 28 DAY) AS recent_orders,
+           SUM(s.service_date <= @as_of - INTERVAL 28 DAY) AS prior_orders
+    FROM SalesOrder so
+    JOIN Schedule s ON s.schedule_id = so.schedule_id
+    WHERE so.status = 'completed'
+      AND s.service_date >  @as_of - INTERVAL 56 DAY
+      AND s.service_date <= @as_of
+    GROUP BY s.outlet_id
+),
+campus AS (
+    SELECT 100 * (SUM(recent_orders) - SUM(prior_orders)) / SUM(prior_orders) AS campus_change_pct
+    FROM outlet_orders
+)
+SELECT v.business_name AS vendor,
+       o.name          AS outlet,
+       oo.prior_orders,
+       oo.recent_orders,
+       ROUND(100 * (oo.recent_orders - oo.prior_orders) / oo.prior_orders, 1) AS outlet_change_pct,
+       ROUND(c.campus_change_pct, 1)                                          AS campus_change_pct
+FROM outlet_orders oo
+JOIN Outlet o ON o.outlet_id = oo.outlet_id
+JOIN Vendor v ON v.vendor_id = o.vendor_id
+CROSS JOIN campus c
+WHERE o.active_status = 'active'
+  AND oo.prior_orders >= 10
+  AND 100 * (oo.recent_orders - oo.prior_orders) / oo.prior_orders <= c.campus_change_pct - 15
+ORDER BY outlet_change_pct;
+
+-- Q26b. Least-sold dishes of one flagged outlet (0 if not sold at all)
+SET @outlet = (SELECT outlet_id FROM Outlet WHERE name = 'Lucky Bistro Truck');
+
+SELECT m.item_name,
+       m.price,
+       COALESCE(SUM(CASE WHEN s.service_date >  @as_of - INTERVAL 28 DAY THEN oi.quantity END), 0) AS recent_units,
+       COALESCE(SUM(CASE WHEN s.service_date <= @as_of - INTERVAL 28 DAY THEN oi.quantity END), 0) AS prior_units
+FROM MenuItem m
+LEFT JOIN OrderItem  oi ON oi.item_id  = m.item_id
+LEFT JOIN SalesOrder so ON so.order_id = oi.order_id AND so.status = 'completed'
+LEFT JOIN Schedule   s  ON s.schedule_id = so.schedule_id
+                       AND s.service_date >  @as_of - INTERVAL 56 DAY
+                       AND s.service_date <= @as_of
+WHERE m.outlet_id = @outlet AND m.is_available = TRUE
+GROUP BY m.item_id, m.item_name, m.price
+ORDER BY recent_units, m.item_name
+LIMIT 3;
+
+-- Q26c. Negative feedback (1-2 stars) for the same outlet in the last 28 days
+SELECT r.review_date, r.rating, r.comment
+FROM Review r
+WHERE r.outlet_id = @outlet
+  AND r.rating <= 2
+  AND r.review_date >  @as_of - INTERVAL 28 DAY
+  AND r.review_date <= @as_of
+ORDER BY r.review_date DESC
+LIMIT 5;

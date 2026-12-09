@@ -415,6 +415,103 @@ LIMIT 20
 """
 
 
+# ---------------------------------------------------------------------
+# Sales alerts (Q26 in queries.sql): is an outlet's sales falling faster
+# than the campus as a whole? The last 28 days up to the dashboard's "To"
+# date are compared with the 28 days before. Comparing with the campus
+# trend keeps a campus-wide dip (Thanksgiving break) from flagging every
+# outlet. An outlet is flagged when it had at least 10 completed orders in
+# the earlier window and its change is at least 15 percentage points worse
+# than the campus change. For a flagged outlet the dashboard then shows
+# its least-sold dishes and its 1-2 star reviews in the last 28 days.
+# ---------------------------------------------------------------------
+ALERT_OUTLETS_SQL = """
+WITH p AS (SELECT DATE(%s) AS as_of),
+outlet_orders AS (
+    SELECT s.outlet_id,
+           SUM(s.service_date >  p.as_of - INTERVAL 28 DAY) AS recent_orders,
+           SUM(s.service_date <= p.as_of - INTERVAL 28 DAY) AS prior_orders
+    FROM SalesOrder so
+    JOIN Schedule s ON s.schedule_id = so.schedule_id
+    CROSS JOIN p
+    WHERE so.status = 'completed'
+      AND s.service_date >  p.as_of - INTERVAL 56 DAY
+      AND s.service_date <= p.as_of
+    GROUP BY s.outlet_id
+),
+campus AS (
+    SELECT 100 * (SUM(recent_orders) - SUM(prior_orders)) / SUM(prior_orders) AS campus_change_pct
+    FROM outlet_orders
+)
+SELECT o.outlet_id, o.name AS outlet,
+       oo.prior_orders, oo.recent_orders,
+       ROUND(100 * (oo.recent_orders - oo.prior_orders) / oo.prior_orders, 1) AS outlet_change_pct,
+       ROUND(c.campus_change_pct, 1) AS campus_change_pct,
+       (o.active_status = 'active'
+        AND oo.prior_orders >= 10
+        AND 100 * (oo.recent_orders - oo.prior_orders) / oo.prior_orders
+            <= c.campus_change_pct - 15) AS flagged
+FROM outlet_orders oo
+JOIN Outlet o ON o.outlet_id = oo.outlet_id
+CROSS JOIN campus c
+WHERE o.vendor_id = %s
+ORDER BY outlet_change_pct
+"""
+
+ALERT_LEAST_SOLD_SQL = """
+WITH p AS (SELECT DATE(%s) AS as_of)
+SELECT m.item_name, m.price,
+       COALESCE(SUM(CASE WHEN s.service_date >  p.as_of - INTERVAL 28 DAY THEN oi.quantity END), 0) AS recent_units,
+       COALESCE(SUM(CASE WHEN s.service_date <= p.as_of - INTERVAL 28 DAY THEN oi.quantity END), 0) AS prior_units
+FROM MenuItem m
+CROSS JOIN p
+LEFT JOIN OrderItem  oi ON oi.item_id  = m.item_id
+LEFT JOIN SalesOrder so ON so.order_id = oi.order_id AND so.status = 'completed'
+LEFT JOIN Schedule   s  ON s.schedule_id = so.schedule_id
+                       AND s.service_date >  p.as_of - INTERVAL 56 DAY
+                       AND s.service_date <= p.as_of
+WHERE m.outlet_id = %s AND m.is_available = TRUE
+GROUP BY m.item_id, m.item_name, m.price
+ORDER BY recent_units, m.item_name
+LIMIT 3
+"""
+
+ALERT_NEGATIVE_REVIEWS_SQL = """
+WITH p AS (SELECT DATE(%s) AS as_of)
+SELECT r.review_date, r.rating, r.comment
+FROM Review r
+CROSS JOIN p
+WHERE r.outlet_id = %s
+  AND r.rating <= 2
+  AND r.review_date >  p.as_of - INTERVAL 28 DAY
+  AND r.review_date <= p.as_of
+ORDER BY r.review_date DESC
+LIMIT 5
+"""
+
+
+def sales_alerts(vendor_id, as_of):
+    """Flagged outlets of one vendor, each with least-sold dishes and bad reviews."""
+    # Both 28-day windows must lie inside the data period, or the earlier
+    # window is only partly filled and every outlet looks like it is growing.
+    earliest = date.fromisoformat(DATA_PERIOD_START) + timedelta(days=55)
+    if date.fromisoformat(as_of) < earliest:
+        return {"as_of": as_of, "campus_change_pct": None, "outlets": [],
+                "not_enough_history": True, "earliest_as_of": earliest.isoformat()}
+    rows = db.query(ALERT_OUTLETS_SQL, (as_of, vendor_id))
+    campus = rows[0]["campus_change_pct"] if rows else None
+    flagged = []
+    for r in rows:
+        if not r["flagged"]:
+            continue
+        r = dict(r)
+        r.pop("flagged")
+        r["least_sold"] = db.query(ALERT_LEAST_SOLD_SQL, (as_of, r["outlet_id"]))
+        r["negative_reviews"] = db.query(ALERT_NEGATIVE_REVIEWS_SQL, (as_of, r["outlet_id"]))
+        flagged.append(r)
+    return {"as_of": as_of, "campus_change_pct": campus, "outlets": flagged}
+
+
 @app.route("/api/vendor-report")
 def api_vendor_report():
     try:
@@ -438,6 +535,7 @@ def api_vendor_report():
     ratings = db.query(VENDOR_RATINGS_SQL, (vendor_id,))
     recent_reviews = db.query(VENDOR_RECENT_REVIEWS_SQL, (vendor_id,))
     item_profitability = db.query(VENDOR_ITEM_PROFIT_SQL, (vendor_id,))
+    alerts = sales_alerts(vendor_id, date_to)
 
     return jsonify(
         {
@@ -448,6 +546,7 @@ def api_vendor_report():
             "ratings": to_jsonable(ratings),
             "recent_reviews": to_jsonable(recent_reviews),
             "item_profitability": to_jsonable(item_profitability),
+            "alerts": to_jsonable(alerts),
         }
     )
 
