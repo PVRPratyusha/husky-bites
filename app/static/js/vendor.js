@@ -47,7 +47,7 @@ function renderAlerts(a) {
         <span class="alert-drop">orders ${o.prior_orders} &rarr; ${o.recent_orders} (${pct(o.outlet_change_pct)})</span>
         <div class="layout alert-detail">
           <div>
-            <h3>Least-sold dishes</h3>
+            <h3>Least-sold items</h3>
             <table class="data-table">
               <thead><tr><th>Item</th><th>Price</th><th>Last 28 days</th><th>28 days before</th></tr></thead>
               <tbody>${items}</tbody>
