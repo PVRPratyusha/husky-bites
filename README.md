@@ -1,5 +1,7 @@
 # Husky Bites: MySQL implementation
 
+**Live demo:** [husky-bites-nine.vercel.app](https://husky-bites-nine.vercel.app) (Flask app on Vercel, MySQL database on Railway)
+
 A database for campus food trucks and fixed food stores. Customers can find the nearest, best-rated outlet that is open now, and vendors can analyse where and when they sell, what their supplies cost, and whether they make a profit.
 
 ## Requirements
