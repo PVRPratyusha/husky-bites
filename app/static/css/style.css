@@ -164,3 +164,25 @@ button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; }
 }
+
+/* Order tracker (customer page) */
+.tracker { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-top: 12px; background: var(--card); }
+.tracker-head { display: flex; justify-content: space-between; align-items: center; }
+.order-no { font-size: 1.25rem; font-weight: 700; }
+.status-pill { padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; text-transform: capitalize; color: #fff; }
+.status-pill.placed { background: var(--muted); }
+.status-pill.completed { background: var(--status-good); }
+.status-pill.cancelled { background: var(--status-critical); }
+.track-steps { list-style: none; display: flex; padding: 0; margin: 14px 0 6px; }
+.track-steps li { flex: 1; position: relative; text-align: center; font-size: .85rem; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.track-steps li::before { content: ""; position: absolute; top: 8px; left: -50%; width: 100%; height: 3px; background: var(--border); z-index: 0; }
+.track-steps li:first-child::before { display: none; }
+.track-steps .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--border); position: relative; z-index: 1; }
+.track-steps li.done, .track-steps li.current { color: var(--ink); }
+.track-steps li.done .dot, .track-steps li.done::before { background: var(--status-good); }
+.track-steps li.current .dot { background: #fff; border: 3px solid var(--status-good); animation: pulse 1.4s ease-in-out infinite; }
+.track-steps li.cancelled .dot, .track-steps li.cancelled::before { background: var(--status-critical); }
+@keyframes pulse { 50% { transform: scale(1.25); } }
+.tracker-lines { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 6px; }
+.tracker-lines td, .tracker-lines th { padding: 4px 0; border-top: 1px solid var(--border); text-align: left; }
+.tracker-lines td:last-child, .tracker-lines th:last-child { text-align: right; }

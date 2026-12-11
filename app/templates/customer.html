@@ -83,6 +83,16 @@
     </div>
   </div>
 </section>
+
+<section class="panel" id="trackPanel">
+  <h2>Track an order</h2>
+  <p class="hint">Every order gets a number from MySQL (SalesOrder.order_id). Enter one to see its status, items and estimated ready time.</p>
+  <div class="control-row">
+    <label>Order number <input type="number" id="trackInput" min="1" placeholder="e.g. 27301" style="width:140px"></label>
+    <button id="trackBtn">Track</button>
+  </div>
+  <div id="trackResult"></div>
+</section>
 {% endblock %}
 
 {% block scripts %}

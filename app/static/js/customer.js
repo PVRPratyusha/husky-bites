@@ -357,8 +357,63 @@ async function placeOrder() {
     <div id="receipt"></div>
   `;
 
+  result.insertAdjacentHTML('beforeend', '<div id="liveTracker"></div>');
+  startTracking(data.order_id, document.getElementById('liveTracker'));
+
   document.getElementById('completeBtn').addEventListener('click', () => completeOrder(data.order_id, payload.payment_method));
   document.getElementById('cancelBtn').addEventListener('click', () => cancelOrder(data.order_id));
+}
+
+// ---------------------------------------------------------------------
+// Order tracking: GET /api/orders/<id> reads the order from MySQL. The
+// status (placed / completed / cancelled) is stored; the ready time is an
+// estimate made by the app (items + orders waiting ahead at the outlet).
+// While an order is still 'placed' the card re-reads it every 5 seconds.
+// ---------------------------------------------------------------------
+let trackTimer = null;
+
+function hhmm(iso) { return iso ? iso.slice(11, 16) : ''; }
+
+function renderTracker(o) {
+  const placed = o.status === 'placed', done = o.status === 'completed', cancelled = o.status === 'cancelled';
+  const step = (label, state, sub) => `<li class="${state}"><span class="dot"></span><b>${label}</b><small>${sub || ''}</small></li>`;
+  const steps = cancelled
+    ? step('Placed', 'done', hhmm(o.order_datetime)) + step('Cancelled', 'cancelled', 'no charge')
+    : step('Placed', 'done', hhmm(o.order_datetime))
+      + step('Preparing', done ? 'done' : 'current', placed ? `${o.orders_ahead} order(s) ahead` : '')
+      + step('Ready', done ? 'done' : '', done ? '' : `est. ${hhmm(o.est_ready_at)}`)
+      + step('Picked up &amp; paid', done ? 'done' : '', done && o.payment ? hhmm(o.payment.paid_at) : '');
+  const lines = o.lines.map(l => `<tr><td>${l.quantity} &times; ${l.item_name}</td><td>$${money(l.line_total)}</td></tr>`).join('');
+  return `
+    <div class="tracker">
+      <div class="tracker-head">
+        <span class="order-no">Order #${o.order_id}</span>
+        <span class="status-pill ${o.status}">${o.status}</span>
+      </div>
+      <p class="hint">${o.outlet} &middot; ${o.order_datetime.slice(0, 10)} &middot; ${o.customer} &middot; ${o.payment_method}</p>
+      <ol class="track-steps">${steps}</ol>
+      ${placed ? `<p class="hint">Estimated ready in about ${o.prep_minutes} min (5 min + 2 per item + 3 per order ahead). The ready time is an estimate; the status comes from the database.</p>` : ''}
+      <table class="tracker-lines">${lines}<tr><th>Total</th><th>$${money(o.total_amount)}</th></tr></table>
+    </div>`;
+}
+
+async function loadTracker(order_id, box) {
+  const res = await fetch(`/api/orders/${order_id}`);
+  const data = await res.json();
+  if (!res.ok) { box.innerHTML = `<p class="err">${data.error}</p>`; return null; }
+  box.innerHTML = renderTracker(data);
+  return data;
+}
+
+async function startTracking(order_id, box) {
+  clearInterval(trackTimer);
+  const o = await loadTracker(order_id, box);
+  if (o && o.status === 'placed') {
+    trackTimer = setInterval(async () => {
+      const latest = await loadTracker(order_id, box);
+      if (!latest || latest.status !== 'placed') clearInterval(trackTimer);
+    }, 5000);
+  }
 }
 
 async function completeOrder(order_id, payment_method) {
@@ -379,6 +434,8 @@ async function completeOrder(order_id, payment_method) {
   `;
   cart = [];
   renderCart();
+  const live = document.getElementById('liveTracker');
+  if (live) startTracking(order_id, live);
 }
 
 async function cancelOrder(order_id) {
@@ -388,6 +445,8 @@ async function cancelOrder(order_id) {
   receipt.innerHTML = res.ok
     ? `<p class="ok">Order #${data.order_id} cancelled.</p>`
     : `<p class="err">${data.error}</p>`;
+  const live = document.getElementById('liveTracker');
+  if (live && res.ok) startTracking(order_id, live);
 }
 
 // ---------------------------------------------------------------------
@@ -395,6 +454,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initMap();
   document.getElementById('searchBtn').addEventListener('click', runSearch);
   document.getElementById('placeOrderBtn').addEventListener('click', placeOrder);
+  document.getElementById('trackBtn').addEventListener('click', () => {
+    const id = parseInt(document.getElementById('trackInput').value, 10);
+    const box = document.getElementById('trackResult');
+    if (!id) { box.innerHTML = '<p class="err">Enter an order number.</p>'; return; }
+    startTracking(id, box);
+  });
   document.getElementById('customerQuery').addEventListener('blur', resolveCustomer);
   document.getElementById('mapStyleInput').addEventListener('change', applyMapStyle);
   document.getElementById('whenInput').addEventListener('change', applyMapStyle);

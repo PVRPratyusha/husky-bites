@@ -310,6 +310,62 @@ def api_place_order():
     return jsonify(to_jsonable(row))
 
 
+# ---------------------------------------------------------------------
+# Order tracking (read-only). The database stores only three order states
+# (placed, completed, cancelled), so "Preparing" and "Ready" are not stored:
+# the app estimates the ready time from the number of items and the orders
+# still waiting ahead of this one at the same outlet slot. Nothing is
+# written; the status itself always comes from MySQL.
+# ---------------------------------------------------------------------
+ORDER_TRACK_SQL = """
+SELECT so.order_id, so.status, so.order_datetime, so.payment_method, so.total_amount,
+       o.name AS outlet, o.outlet_type, s.service_date, s.start_time, s.end_time,
+       c.name AS customer,
+       (SELECT COALESCE(SUM(oi.quantity), 0) FROM OrderItem oi
+         WHERE oi.order_id = so.order_id) AS units,
+       (SELECT COUNT(*) FROM SalesOrder q
+         WHERE q.schedule_id = so.schedule_id AND q.status = 'placed'
+           AND q.order_id < so.order_id) AS orders_ahead
+FROM SalesOrder so
+JOIN Schedule s ON s.schedule_id = so.schedule_id
+JOIN Outlet   o ON o.outlet_id   = s.outlet_id
+JOIN Customer c ON c.customer_id = so.customer_id
+WHERE so.order_id = %s
+"""
+
+ORDER_LINES_SQL = """
+SELECT oi.line_nr, m.item_name, oi.quantity, oi.unit_price, oi.line_total
+FROM OrderItem oi
+JOIN MenuItem m ON m.item_id = oi.item_id
+WHERE oi.order_id = %s
+ORDER BY oi.line_nr
+"""
+
+ORDER_PAYMENT_SQL = """
+SELECT amount, tip_amount, card_brand, transaction_ref, paid_at, payment_status
+FROM Payment WHERE order_id = %s
+"""
+
+
+@app.route("/api/orders/<int:order_id>")
+def api_track_order(order_id):
+    rows = db.query(ORDER_TRACK_SQL, (order_id,))
+    if not rows:
+        return api_error(f"Order #{order_id} does not exist.", 404)
+    order = dict(rows[0])
+    units = int(order["units"])
+    ahead = int(order["orders_ahead"]) if order["status"] == "placed" else 0
+    # Estimate: 5 min base + 2 min per item + 3 min per order waiting ahead, at most 45 min.
+    prep_minutes = min(5 + 2 * units + 3 * ahead, 45)
+    order["orders_ahead"] = ahead
+    order["prep_minutes"] = prep_minutes
+    order["est_ready_at"] = order["order_datetime"] + timedelta(minutes=prep_minutes)
+    order["lines"] = db.query(ORDER_LINES_SQL, (order_id,))
+    payment = db.query(ORDER_PAYMENT_SQL, (order_id,))
+    order["payment"] = payment[0] if payment else None
+    return jsonify(to_jsonable(order))
+
+
 @app.route("/api/orders/<int:order_id>/complete", methods=["POST"])
 def api_complete_order(order_id):
     body = request.get_json(force=True)
