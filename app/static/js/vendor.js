@@ -2,7 +2,11 @@
 // Every number on this page comes straight from that procedure's three
 // result sets (summary, per-outlet revenue, top 5 items).
 
-let chart, cuisineChart;
+let chart, cuisineChart, paymentChart;
+
+// Same tested palette as the map: blue, orange, aqua. Each slice also has
+// a text label (legend and table), so color is never the only cue.
+const PAYMENT_COLORS = { card: '#257de0', mobile: '#f47230', cash: '#00b894' };
 
 // Review comments are free text: escape them before inserting as HTML.
 function esc(text) {
@@ -146,6 +150,28 @@ async function runReport() {
       datasets: [{ label: 'Completed orders', data: data.cuisines.map(c => c.completed_orders), backgroundColor: '#00b894' }]
     },
     options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  const totalOrders = data.payments.reduce((sum, p) => sum + p.completed_orders, 0);
+  const paymentBody = document.querySelector('#paymentTable tbody');
+  paymentBody.innerHTML = data.payments.map(p => `
+    <tr><td>${p.payment_method}</td><td>${p.completed_orders}</td>
+        <td>${totalOrders ? (100 * p.completed_orders / totalOrders).toFixed(1) : 0}%</td>
+        <td>$${money(p.revenue)}</td></tr>
+  `).join('');
+
+  const paymentCtx = document.getElementById('paymentChart');
+  if (paymentChart) paymentChart.destroy();
+  paymentChart = new Chart(paymentCtx, {
+    type: 'pie',
+    data: {
+      labels: data.payments.map(p => p.payment_method),
+      datasets: [{
+        data: data.payments.map(p => p.completed_orders),
+        backgroundColor: data.payments.map(p => PAYMENT_COLORS[p.payment_method] || '#888888')
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'right' } } }
   });
 
   const ratingsBody = document.querySelector('#ratingsTable tbody');

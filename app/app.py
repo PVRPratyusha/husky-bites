@@ -382,6 +382,22 @@ GROUP BY c.name
 ORDER BY revenue DESC
 """
 
+# How customers pay at this vendor's outlets in the period (pie chart):
+# completed orders and revenue per payment method (cash, card, mobile).
+VENDOR_PAYMENT_SQL = """
+SELECT so.payment_method,
+       COUNT(*)             AS completed_orders,
+       SUM(so.total_amount) AS revenue
+FROM SalesOrder so
+JOIN Schedule s ON s.schedule_id = so.schedule_id
+JOIN Outlet   o ON o.outlet_id   = s.outlet_id
+WHERE so.status = 'completed'
+  AND s.service_date BETWEEN %s AND %s
+  AND o.vendor_id = %s
+GROUP BY so.payment_method
+ORDER BY completed_orders DESC
+"""
+
 VENDOR_RATINGS_SQL = """
 SELECT o.outlet_id, o.name AS outlet, o.avg_rating,
        (SELECT COUNT(*) FROM Review r WHERE r.outlet_id = o.outlet_id) AS review_count
@@ -532,6 +548,7 @@ def api_vendor_report():
 
     outlets = db.query(VENDOR_OUTLET_SQL, (date_from, date_to, vendor_id))
     cuisines = db.query(VENDOR_CUISINE_SQL, (date_from, date_to, vendor_id))
+    payments = db.query(VENDOR_PAYMENT_SQL, (date_from, date_to, vendor_id))
     ratings = db.query(VENDOR_RATINGS_SQL, (vendor_id,))
     recent_reviews = db.query(VENDOR_RECENT_REVIEWS_SQL, (vendor_id,))
     item_profitability = db.query(VENDOR_ITEM_PROFIT_SQL, (vendor_id,))
@@ -542,6 +559,7 @@ def api_vendor_report():
             "summary": to_jsonable(summary[0]) if summary else None,
             "outlets": to_jsonable(outlets),
             "cuisines": to_jsonable(cuisines),
+            "payments": to_jsonable(payments),
             "top_items": to_jsonable(top_items),
             "ratings": to_jsonable(ratings),
             "recent_reviews": to_jsonable(recent_reviews),
